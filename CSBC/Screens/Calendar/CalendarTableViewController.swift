@@ -33,7 +33,8 @@ class CalendarTableViewController: CSBCSearchViewController<EventsModel, EventsT
             allowSelection: .contextMenu,
             searchPlaceholder: "Search",
             backgroundButtonText: "View More >",
-            topLinkTitle: "2026-2027 School Calendar"
+            topLinkTitle: "2026-2027 School Calendar",
+            topLinkSubtitle: "View full school year PDF"
         )
         super.init(configuration: configuration)
     }
@@ -45,6 +46,7 @@ class CalendarTableViewController: CSBCSearchViewController<EventsModel, EventsT
         super.viewDidLoad()
     }
     override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
         eventsRetriever.retrieveEventsArray()
     }
     

@@ -23,6 +23,7 @@ class CSBCSearchUI : UIView {
     private let header = UIView()
     private let bar = UIView()
     private var topLinkContainer : UIView?
+    private weak var topLinkCard : UIControl?
     private var contentTopAnchor : NSLayoutYAxisAnchor {
         return topLinkContainer?.bottomAnchor ?? header.bottomAnchor
     }
@@ -112,71 +113,101 @@ class CSBCSearchUI : UIView {
         guard let title = configuration.topLinkTitle else { return }
         let container = UIView()
         container.translatesAutoresizingMaskIntoConstraints = false
-        container.backgroundColor = .csbcCardView
+        container.backgroundColor = .csbcBackground
 
-        let button = UIButton(type: .system)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        button.addTarget(self, action: #selector(topLinkButtonTapped), for: .touchUpInside)
+        let card = UIControl()
+        card.translatesAutoresizingMaskIntoConstraints = false
+        card.backgroundColor = .csbcCardView
+        card.layer.cornerRadius = 12
+        card.layer.borderWidth = 1
+        card.layer.borderColor = UIColor.csbcTableSeparator.cgColor
+        card.addTarget(self, action: #selector(topLinkButtonTapped), for: .touchUpInside)
+        card.addTarget(self, action: #selector(topLinkTouchDown(_:)), for: [.touchDown, .touchDragEnter])
+        card.addTarget(self, action: #selector(topLinkTouchUp(_:)), for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
 
-        let iconView = UIImageView(image: UIImage(systemName: "calendar"))
+        let iconBadge = UIView()
+        iconBadge.translatesAutoresizingMaskIntoConstraints = false
+        iconBadge.isUserInteractionEnabled = false
+        iconBadge.backgroundColor = UIColor.csbcYellow.withAlphaComponent(0.18)
+        iconBadge.layer.cornerRadius = 9
+
+        let iconConfig = UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
+        let iconView = UIImageView(image: UIImage(systemName: "calendar", withConfiguration: iconConfig))
         iconView.translatesAutoresizingMaskIntoConstraints = false
-        iconView.tintColor = .csbcDefaultText
+        iconView.isUserInteractionEnabled = false
+        iconView.tintColor = .csbcYellow
         iconView.contentMode = .scaleAspectFit
+        iconBadge.addSubview(iconView)
 
         let titleLabel = UILabel()
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.isUserInteractionEnabled = false
         titleLabel.text = title
-        titleLabel.font = UIFont(name: "Gotham-Medium", size: 17) ?? UIFont.systemFont(ofSize: 17, weight: .semibold)
+        titleLabel.font = UIFont(name: "Gotham-Medium", size: 16) ?? UIFont.systemFont(ofSize: 16, weight: .semibold)
         titleLabel.textColor = .csbcDefaultText
 
-        let chevron = UIImageView(image: UIImage(systemName: "chevron.right"))
+        let textStack = UIStackView(arrangedSubviews: [titleLabel])
+        textStack.translatesAutoresizingMaskIntoConstraints = false
+        textStack.isUserInteractionEnabled = false
+        textStack.axis = .vertical
+        textStack.spacing = 2
+        if let subtitle = configuration.topLinkSubtitle, !subtitle.isEmpty {
+            let subtitleLabel = UILabel()
+            subtitleLabel.isUserInteractionEnabled = false
+            subtitleLabel.text = subtitle
+            subtitleLabel.font = UIFont(name: "Gotham-Book", size: 13) ?? UIFont.systemFont(ofSize: 13, weight: .regular)
+            subtitleLabel.textColor = .csbcGrayLabel
+            textStack.addArrangedSubview(subtitleLabel)
+        }
+
+        let chevronConfig = UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
+        let chevron = UIImageView(image: UIImage(systemName: "chevron.right", withConfiguration: chevronConfig))
         chevron.translatesAutoresizingMaskIntoConstraints = false
+        chevron.isUserInteractionEnabled = false
         chevron.tintColor = .csbcGrayLabel
         chevron.contentMode = .scaleAspectFit
 
-        let separator = UIView()
-        separator.translatesAutoresizingMaskIntoConstraints = false
-        separator.backgroundColor = .csbcTableSeparator
-
-        container.addSubview(iconView)
-        container.addSubview(titleLabel)
-        container.addSubview(chevron)
-        container.addSubview(button)
-        container.addSubview(separator)
+        card.addSubview(iconBadge)
+        card.addSubview(textStack)
+        card.addSubview(chevron)
+        container.addSubview(card)
         addSubview(container)
+
+        let cardHeight: CGFloat = configuration.topLinkSubtitle != nil ? 62 : 52
 
         addConstraints([
             container.topAnchor.constraint(equalTo: header.bottomAnchor),
             container.leadingAnchor.constraint(equalTo: leadingAnchor),
             container.trailingAnchor.constraint(equalTo: trailingAnchor),
-            container.heightAnchor.constraint(equalToConstant: 50),
 
-            iconView.leadingAnchor.constraint(equalTo: container.safeAreaLayoutGuide.leadingAnchor, constant: 16),
-            iconView.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            iconView.widthAnchor.constraint(equalToConstant: 22),
-            iconView.heightAnchor.constraint(equalToConstant: 22),
+            card.topAnchor.constraint(equalTo: container.topAnchor, constant: 14),
+            card.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -10),
+            card.leadingAnchor.constraint(equalTo: container.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            card.trailingAnchor.constraint(equalTo: container.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            card.heightAnchor.constraint(equalToConstant: cardHeight),
 
-            titleLabel.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: 12),
-            titleLabel.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: chevron.leadingAnchor, constant: -8),
+            iconBadge.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 12),
+            iconBadge.centerYAnchor.constraint(equalTo: card.centerYAnchor),
+            iconBadge.widthAnchor.constraint(equalToConstant: 36),
+            iconBadge.heightAnchor.constraint(equalToConstant: 36),
 
-            chevron.trailingAnchor.constraint(equalTo: container.safeAreaLayoutGuide.trailingAnchor, constant: -16),
-            chevron.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            chevron.widthAnchor.constraint(equalToConstant: 14),
-            chevron.heightAnchor.constraint(equalToConstant: 18),
+            iconView.centerXAnchor.constraint(equalTo: iconBadge.centerXAnchor),
+            iconView.centerYAnchor.constraint(equalTo: iconBadge.centerYAnchor),
 
-            button.topAnchor.constraint(equalTo: container.topAnchor),
-            button.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            button.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            button.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            textStack.leadingAnchor.constraint(equalTo: iconBadge.trailingAnchor, constant: 12),
+            textStack.centerYAnchor.constraint(equalTo: card.centerYAnchor),
+            textStack.trailingAnchor.constraint(lessThanOrEqualTo: chevron.leadingAnchor, constant: -10),
 
-            separator.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            separator.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            separator.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            separator.heightAnchor.constraint(equalToConstant: 1)
+            chevron.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
+            chevron.centerYAnchor.constraint(equalTo: card.centerYAnchor)
         ])
 
         self.topLinkContainer = container
+        self.topLinkCard = card
+    }
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        topLinkCard?.layer.borderColor = UIColor.csbcTableSeparator.cgColor
     }
     private func configureBackgroundLabel(_ label : UILabel) {
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -304,6 +335,16 @@ class CSBCSearchUI : UIView {
     }
     @objc private func topLinkButtonTapped() {
         self.topLinkPressed()
+    }
+    @objc private func topLinkTouchDown(_ sender: UIControl) {
+        UIView.animate(withDuration: 0.12) {
+            sender.alpha = 0.72
+        }
+    }
+    @objc private func topLinkTouchUp(_ sender: UIControl) {
+        UIView.animate(withDuration: 0.18) {
+            sender.alpha = 1.0
+        }
     }
 }
 

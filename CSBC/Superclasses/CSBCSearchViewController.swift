@@ -74,6 +74,7 @@ class CSBCSearchViewController<T: Searchable, Cell: UITableViewCell>: UIViewCont
     private var fullData = [[T]]()
     private var filteredData = [[T]]()
     private var searchedData = [[T]]()
+    private var isLoadingData = true
     
     private var dataToDisplay : [[T]] {
         var dataToReturn : [[T]]
@@ -93,13 +94,21 @@ class CSBCSearchViewController<T: Searchable, Cell: UITableViewCell>: UIViewCont
             ui.emptyDataLabel.text = filteredDataEmpty ? configuration.emptySearchMessage : ""
             ui.backgroundButton.setTitle(filteredDataEmpty ? backgroundButtonText : "", for: .normal)
             dataToReturn = filteredData
+        } else if isLoadingData && fullDataEmpty {
+            ui.emptyDataLabel.text = ""
+            ui.backgroundButton.setTitle("", for: .normal)
+            isRefreshEnabled = false
+            dataToReturn = fullData
         } else {
             ui.emptyDataLabel.text = fullDataEmpty ? configuration.emptyDataMessage : ""
             ui.backgroundButton.setTitle(fullDataEmpty ? backgroundButtonText : "", for: .normal)
             isRefreshEnabled = refreshConfiguration == .whileNotSearching
             dataToReturn = fullData
         }
-        tableView.isHidden = dataToReturn.count == 0 || dataToReturn[0].count == 0
+        let isEmpty = dataToReturn.count == 0 || dataToReturn[0].count == 0
+        tableView.isHidden = isEmpty
+        ui.emptyDataLabel.isHidden = (isLoadingData && fullDataEmpty) || !isEmpty
+        ui.backgroundButton.isHidden = (isLoadingData && fullDataEmpty) || !isEmpty || (backgroundButtonText == nil)
         return dataToReturn
     }
     
@@ -123,6 +132,9 @@ class CSBCSearchViewController<T: Searchable, Cell: UITableViewCell>: UIViewCont
     //MARK: View Control
     override func viewDidLoad() {
         super.viewDidLoad()
+        isLoadingData = true
+        ui.emptyDataLabel.isHidden = true
+        ui.backgroundButton.isHidden = true
         searchLoadingSymbol.startAnimating()
         
     }
@@ -144,8 +156,14 @@ class CSBCSearchViewController<T: Searchable, Cell: UITableViewCell>: UIViewCont
     /// - Parameter set: full unsorted/unnested data to go in tableView
     func loadTable(withData set : Set<T>, isDummyData dummy : Bool) {
         fullData = set.nest()
+        if !dummy {
+            isLoadingData = false
+            searchLoadingSymbol.stopAnimating()
+        } else if !fullDataEmpty {
+            isLoadingData = false
+        }
+        _ = dataToDisplay
         tableView.reloadData()
-        if !dummy { searchLoadingSymbol.stopAnimating() }
         refreshControl.endRefreshing()
     }
     /// Refresh data from source. Override this method and call its super to ensure refreshes cannot occur simultaneously. Be sure to call loadTable(withData:) to reload
@@ -161,6 +179,7 @@ class CSBCSearchViewController<T: Searchable, Cell: UITableViewCell>: UIViewCont
             return false
         }
         filteredData = filteredSet.nest()
+        _ = dataToDisplay
         tableView.reloadData()
         } }
     /// Returns the action items to be displayed when a cell is force pressed
@@ -187,6 +206,7 @@ class CSBCSearchViewController<T: Searchable, Cell: UITableViewCell>: UIViewCont
                 return true
             } }
             searchedData.removeAll { $0.count == 0 }
+            _ = dataToDisplay
             tableView.reloadData()
         }
     }
@@ -311,6 +331,8 @@ struct CSBCSearchConfiguration {
     let backgroundButtonText : String?
     /// Optional persistent link bar shown right below the search header. Calls topLinkPressed() when tapped.
     let topLinkTitle : String?
+    /// Optional subtitle shown beneath topLinkTitle inside the link card.
+    let topLinkSubtitle : String?
     
     init(
         pageTitle : String,
@@ -321,7 +343,8 @@ struct CSBCSearchConfiguration {
         allowSelection : TableSelectionConfiguration,
         searchPlaceholder : String,
         backgroundButtonText : String?,
-        topLinkTitle : String? = nil
+        topLinkTitle : String? = nil,
+        topLinkSubtitle : String? = nil
     ) {
         self.pageTitle = pageTitle
         self.emptyDataMessage = emptyDataMessage
@@ -332,6 +355,7 @@ struct CSBCSearchConfiguration {
         self.searchPlaceholder = searchPlaceholder
         self.backgroundButtonText = backgroundButtonText
         self.topLinkTitle = topLinkTitle
+        self.topLinkSubtitle = topLinkSubtitle
     }
     
     var tappable : Bool { self.allowSelection != .none }
