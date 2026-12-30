@@ -26,6 +26,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         LunchMenuRetriever.downloadLunchMenus()
         SchoolCalendar.retrieveFromFirebase()
+        EventsRetriever { _, _ in
+            DailyNotificationScheduler.reschedule()
+        }.retrieveEventsArray()
         
         //Notifications
         UNUserNotificationCenter.current().delegate = self
@@ -34,6 +37,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         UNUserNotificationCenter.current().requestAuthorization(options:[.badge, .alert, .sound]) { (granted, error) in
             if granted { DispatchQueue.main.async {
                 application.registerForRemoteNotifications()
+                DailyNotificationScheduler.reschedule()
             } }
         }
         return true
@@ -74,6 +78,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationDidBecomeActive(_ application: UIApplication) {
         application.applicationIconBadgeNumber = 0
+        DailyNotificationScheduler.reschedule()
     }
 
     func applicationWillTerminate(_ application: UIApplication) { }
@@ -114,7 +119,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 extension AppDelegate: UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler([.alert, .sound])
+        if #available(iOS 14.0, *) {
+            completionHandler([.banner, .list, .sound])
+        } else {
+            completionHandler([.alert, .sound])
+        }
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
         completionHandler()
@@ -138,6 +147,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneDidBecomeActive(_ scene: UIScene) {
         UIApplication.shared.applicationIconBadgeNumber = 0
+        DailyNotificationScheduler.reschedule()
     }
 }
 

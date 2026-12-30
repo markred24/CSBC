@@ -39,6 +39,7 @@ class SchoolCalendar {
                 }
             }
             UserDefaults.standard.set(sanitized, forKey: datesDefaultsKey)
+            DailyNotificationScheduler.reschedule()
         }
     }
 

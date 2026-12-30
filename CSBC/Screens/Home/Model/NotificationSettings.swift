@@ -12,10 +12,16 @@ import Foundation
 struct NotificationSettings : Codable {
     var shouldDeliver : Bool
     var schools : [Bool]
+    var dailyNotificationHour : Int?
+    var dailyNotificationMinute : Int?
+
+    var resolvedHour : Int { dailyNotificationHour ?? 7 }
+    var resolvedMinute : Int { dailyNotificationMinute ?? 0 }
     
     func printNotifData() {
         print("-----------NOTIFICATION SETTINGS-----------")
-        print("shouldDeliver: \(shouldDeliver)")
+        print("shouldDeliver (daily): \(shouldDeliver)")
+        print("dailyNotificationTime: \(String(format: "%02d:%02d", resolvedHour, resolvedMinute))")
         print("schools: [", terminator: "")
         print("\(schools[0]), ", terminator: "")
         print("\(schools[1]), ", terminator: "")

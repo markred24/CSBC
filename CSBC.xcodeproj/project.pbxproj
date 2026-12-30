@@ -22,6 +22,7 @@
 		262EA46A23A1EE52000BE0FC /* SearchScrollDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 262EA46923A1EE52000BE0FC /* SearchScrollDelegate.swift */; };
 		262EA46E23A1F451000BE0FC /* CSBCSearchUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 262EA46D23A1F451000BE0FC /* CSBCSearchUI.swift */; };
 		263A81F222A5F6D3001D0716 /* NotificationSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 263A81F122A5F6D3001D0716 /* NotificationSettings.swift */; };
+		263A81F422A5F6D4001D0716 /* DailyNotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 263A81F322A5F6D4001D0716 /* DailyNotificationScheduler.swift */; };
 		263C6D0923038BCB00D189D8 /* Schools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 263C6D0823038BCB00D189D8 /* Schools.swift */; };
 		264C63E5243EC205001088A5 /* APIEndpoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 264C63E4243EC205001088A5 /* APIEndpoints.swift */; };
 		2653118122355BD6009C5512 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2653118022355BD6009C5512 /* Extensions.swift */; };
@@ -138,6 +139,7 @@
 		262EA46923A1EE52000BE0FC /* SearchScrollDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchScrollDelegate.swift; sourceTree = "<group>"; };
 		262EA46D23A1F451000BE0FC /* CSBCSearchUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSBCSearchUI.swift; sourceTree = "<group>"; };
 		263A81F122A5F6D3001D0716 /* NotificationSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettings.swift; sourceTree = "<group>"; };
+		263A81F322A5F6D4001D0716 /* DailyNotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyNotificationScheduler.swift; sourceTree = "<group>"; };
 		263C6D0823038BCB00D189D8 /* Schools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Schools.swift; sourceTree = "<group>"; };
 		264C63E4243EC205001088A5 /* APIEndpoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIEndpoints.swift; sourceTree = "<group>"; };
 		2653118022355BD6009C5512 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
@@ -416,6 +418,7 @@
 				26DD570022BBD16E005E109B /* AlertController.swift */,
 				26F7234522960E15005DEDA7 /* NotificationController.swift */,
 				263A81F122A5F6D3001D0716 /* NotificationSettings.swift */,
+				263A81F322A5F6D4001D0716 /* DailyNotificationScheduler.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -938,6 +941,7 @@
 				2699F9DA2233147200AA1CF3 /* WebViewController.swift in Sources */,
 				26BE62082273A53F00C6656F /* TodayPageViewController.swift in Sources */,
 				263A81F222A5F6D3001D0716 /* NotificationSettings.swift in Sources */,
+				263A81F422A5F6D4001D0716 /* DailyNotificationScheduler.swift in Sources */,
 				26DC0B73222B1BF900371B61 /* FilterCalendarViewController.swift in Sources */,
 				26F7234822961BDA005DEDA7 /* LunchMenuRetriever.swift in Sources */,
 				2627EA6E242C1B0A0054F7CC /* StaticData.swift in Sources */,

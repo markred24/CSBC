@@ -33,6 +33,7 @@ class EventsDataParser {
         let dateTimeToAdd = Date().dateStringWithTime()
         UserDefaults.standard.set(try? PropertyListEncoder().encode(eventsArray), forKey: "eventsArray")
         UserDefaults.standard.set(dateTimeToAdd, forKey: "eventsArrayTime")
+        DailyNotificationScheduler.reschedule()
     }
 }
 

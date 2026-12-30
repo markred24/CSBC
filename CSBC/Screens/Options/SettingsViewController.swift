@@ -11,6 +11,7 @@ import UIKit
 ///Controls all settings switches and receives time from datePicker. Updates Firebase through NotificationController
 class SettingsViewController: UITableViewController  {
     @IBOutlet weak private var deliverNotificationsSwitch: UISwitch!
+    @IBOutlet weak private var dailyNotificationTimePicker: UIDatePicker!
     @IBOutlet private var settingsSwitch: [UISwitch]!
     @IBOutlet weak private var copyrightLabel: UILabel! { didSet {
         copyrightLabel.text = "© \(Date().yearString()) Catholic Schools of Broome County"
@@ -33,10 +34,25 @@ class SettingsViewController: UITableViewController  {
     
     //MARK: View Control
     override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
         for i in 0..<4 { settingsSwitch[i].isOn = NotificationController.notificationSettings.schools[i] }
         settingsSwitch[4].isOn = userDefaults.value(forKey: "showAllSchools") as? Bool ?? true
         deliverNotificationsSwitch.isOn = NotificationController.notificationSettings.shouldDeliver
+        configureDailyTimePicker()
         configureAdminLabels()
+    }
+    
+    private func configureDailyTimePicker() {
+        dailyNotificationTimePicker.datePickerMode = .time
+        dailyNotificationTimePicker.preferredDatePickerStyle = .compact
+        dailyNotificationTimePicker.tintColor = .csbcNavBarBackground
+        let settings = NotificationController.notificationSettings
+        var comps = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        comps.hour = settings.resolvedHour
+        comps.minute = settings.resolvedMinute
+        if let date = Calendar.current.date(from: comps) {
+            dailyNotificationTimePicker.setDate(date, animated: false)
+        }
     }
     
     
@@ -51,14 +67,17 @@ class SettingsViewController: UITableViewController  {
             settingsSwitch[4].setOn(true, animated: true)
         }
         userDefaults.set(settingsSwitch[4].isOn, forKey: "showAllSchools")
-        if allSchoolsOff {
-            deliverNotificationsSwitch.setOn(false, animated: true)
-            NotificationController.notificationSettings.shouldDeliver = false
-        }
     }
-    @IBAction private func notificationOptInToggled(_ sender: UIButton?) { //deliver notifications switch; turns off when schools are off
-        guard !allSchoolsOff else { deliverNotificationsSwitch.setOn(false, animated: true); return }
+    @IBAction private func notificationOptInToggled(_ sender: UIButton?) { //daily notifications switch (independent of admin push notifications)
         NotificationController.notificationSettings.shouldDeliver = deliverNotificationsSwitch.isOn
+        tableView.reloadSections(IndexSet(integer: 2), with: .automatic)
+    }
+    @IBAction private func dailyNotificationTimeChanged(_ sender: UIDatePicker) {
+        let components = Calendar.current.dateComponents([.hour, .minute], from: sender.date)
+        var updated = NotificationController.notificationSettings
+        updated.dailyNotificationHour = components.hour ?? 7
+        updated.dailyNotificationMinute = components.minute ?? 0
+        NotificationController.notificationSettings = updated
     }
     
 
@@ -127,7 +146,9 @@ class SettingsViewController: UITableViewController  {
         }
     }
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        if section == 3 {
+        if section == 2 {
+            return NotificationController.notificationSettings.shouldDeliver ? 2 : 1
+        } else if section == 3 {
             if notificationSchool != nil {
                 return 1
             } else {

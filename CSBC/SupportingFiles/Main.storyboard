@@ -1079,7 +1079,6 @@
                                                     </constraints>
                                                     <connections>
                                                         <action selector="notificationOptInToggled:" destination="gEv-fH-LdY" eventType="valueChanged" id="raN-5s-UN5"/>
-                                                        <action selector="showAllSchoolsSwitchToggled:" destination="gEv-fH-LdY" eventType="valueChanged" id="K7J-lL-ssT"/>
                                                     </connections>
                                                 </switch>
                                                 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Daily Notifications" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="ECF-tr-aiQ" userLabel="Daily Notifications">
@@ -1096,6 +1095,37 @@
                                                 <constraint firstItem="ECF-tr-aiQ" firstAttribute="bottom" secondItem="MMs-U1-ljX" secondAttribute="bottomMargin" id="hsD-Nq-vX6"/>
                                                 <constraint firstItem="ECF-tr-aiQ" firstAttribute="leading" secondItem="MMs-U1-ljX" secondAttribute="leadingMargin" id="lrc-D8-wQ9"/>
                                                 <constraint firstItem="ECF-tr-aiQ" firstAttribute="top" secondItem="MMs-U1-ljX" secondAttribute="topMargin" id="ts6-C9-fMp"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <color key="backgroundColor" systemColor="tableCellGroupedBackgroundColor"/>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="none" indentationWidth="10" id="Dtm-9X-001">
+                                        <rect key="frame" x="0.0" y="396.66667366027832" width="375" height="48"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="Dtm-9X-001" id="Dtm-9X-002">
+                                            <rect key="frame" x="0.0" y="0.0" width="375" height="48"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Notification Time" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Dtm-9X-003" userLabel="Notification Time">
+                                                    <rect key="frame" x="16" y="11" width="210" height="26"/>
+                                                    <fontDescription key="fontDescription" name="Gotham-Medium" family="Gotham" pointSize="19"/>
+                                                    <color key="textColor" name="CSBCGrayLabel"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                                <datePicker contentMode="scaleToFill" contentHorizontalAlignment="trailing" contentVerticalAlignment="center" datePickerMode="time" style="compact" translatesAutoresizingMaskIntoConstraints="NO" id="Dtm-9X-004">
+                                                    <rect key="frame" x="236" y="7" width="119" height="34"/>
+                                                    <connections>
+                                                        <action selector="dailyNotificationTimeChanged:" destination="gEv-fH-LdY" eventType="valueChanged" id="Dtm-9X-005"/>
+                                                    </connections>
+                                                </datePicker>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="Dtm-9X-003" firstAttribute="leading" secondItem="Dtm-9X-002" secondAttribute="leadingMargin" id="Dtm-9X-006"/>
+                                                <constraint firstItem="Dtm-9X-003" firstAttribute="top" secondItem="Dtm-9X-002" secondAttribute="topMargin" id="Dtm-9X-007"/>
+                                                <constraint firstItem="Dtm-9X-003" firstAttribute="bottom" secondItem="Dtm-9X-002" secondAttribute="bottomMargin" id="Dtm-9X-008"/>
+                                                <constraint firstItem="Dtm-9X-004" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="Dtm-9X-003" secondAttribute="trailing" constant="10" id="Dtm-9X-009"/>
+                                                <constraint firstItem="Dtm-9X-004" firstAttribute="centerY" secondItem="Dtm-9X-002" secondAttribute="centerY" id="Dtm-9X-010"/>
+                                                <constraint firstAttribute="trailing" secondItem="Dtm-9X-004" secondAttribute="trailing" constant="20" id="Dtm-9X-011"/>
                                             </constraints>
                                         </tableViewCellContentView>
                                         <color key="backgroundColor" systemColor="tableCellGroupedBackgroundColor"/>
@@ -1215,6 +1245,7 @@
                     </tableView>
                     <connections>
                         <outlet property="copyrightLabel" destination="0LD-El-sQi" id="lrQ-Kv-X2C"/>
+                        <outlet property="dailyNotificationTimePicker" destination="Dtm-9X-004" id="Dtm-9X-012"/>
                         <outlet property="deliverNotificationsSwitch" destination="eXl-SQ-b8L" id="2Sp-EM-0fW"/>
                         <outlet property="secondAdminSettingsLabel" destination="Pfq-H0-sFi" id="d3X-7M-6Li"/>
                         <outlet property="versionLabel" destination="kBL-08-acR" id="zFY-hm-93D"/>

@@ -36,7 +36,9 @@ class NotificationController {
             } else {
                 let notifs = NotificationSettings(
                     shouldDeliver: true,
-                    schools: [true, true, true, true]
+                    schools: [true, true, true, true],
+                    dailyNotificationHour: 7,
+                    dailyNotificationMinute: 0
                 )
                 self.userDefaults.set(try? PropertyListEncoder().encode(notifs), forKey: "Notifications")
                 return notifs
@@ -47,21 +49,16 @@ class NotificationController {
             newValue.printNotifData()
             subscribeToPushNotificationTopics(newValue)
             userDefaults.set(try? PropertyListEncoder().encode(newValue), forKey: "Notifications")
+            DailyNotificationScheduler.reschedule(settings: newValue)
         }
     }
     
     static func subscribeToPushNotificationTopics(_ settings : NotificationSettings = notificationSettings) {
         let topicArray = ["setonNotifications","johnNotifications","saintsNotifications","jamesNotifications"]
-        if !settings.shouldDeliver {
-            Messaging.messaging().subscribe(toTopic: "notReceivingNotifications") { error in
-                if let error = error { print("Error subscribing to topics: \(error)") }
-                else { print("Subscribed to notReceivingNotifications") }
-            }
-        } else {
-            Messaging.messaging().unsubscribe(fromTopic: "notReceivingNotifications") { error in
-                if let error = error { print("Error unsubscribing from topics: \(error)") }
-                else { print("Unsubscribed from notReceivingNotifications") }
-            }
+        // Opt out of legacy server-pushed 7 AM day notifications; daily notifications are now scheduled locally at the user's chosen time.
+        Messaging.messaging().subscribe(toTopic: "notReceivingNotifications") { error in
+            if let error = error { print("Error subscribing to notReceivingNotifications: \(error)") }
+            else { print("Subscribed to notReceivingNotifications") }
         }
         for i in 0..<4 {
             if settings.schools[i] {
@@ -75,9 +72,9 @@ class NotificationController {
                     else { print("Unsubscribed from \(topicArray[i])") }
                 }
             }
-            Analytics.setUserProperty("\(notificationSettings.schools[i])", forName: topicArray[i])
+            Analytics.setUserProperty("\(settings.schools[i])", forName: topicArray[i])
         }
-        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        DailyNotificationScheduler.reschedule(settings: settings)
         
         
         #if DEBUG
