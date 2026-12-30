@@ -55,6 +55,10 @@ class NotificationController {
     
     static func subscribeToPushNotificationTopics(_ settings : NotificationSettings = notificationSettings) {
         let topicArray = ["setonNotifications","johnNotifications","saintsNotifications","jamesNotifications"]
+        Messaging.messaging().subscribe(toTopic: "appUser") { error in
+            if let error = error { print("Error subscribing to appUser: \(error)") }
+            else { print("Subscribed to appUser") }
+        }
         // Opt out of legacy server-pushed 7 AM day notifications; daily notifications are now scheduled locally at the user's chosen time.
         Messaging.messaging().subscribe(toTopic: "notReceivingNotifications") { error in
             if let error = error { print("Error subscribing to notReceivingNotifications: \(error)") }

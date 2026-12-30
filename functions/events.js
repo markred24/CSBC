@@ -1,4 +1,3 @@
-const puppeteer = require('puppeteer')
 const admin = require('firebase-admin')
 if (process.env.FUNCTIONS_EMULATOR) {
   process.env.GOOGLE_APPLICATION_CREDENTIALS = './csbcprod-firebase-adminsdk-hyxgt-2cfbbece24.json'
@@ -7,6 +6,7 @@ const cheerio = require('cheerio')
 
 //Scrape calendar events for the next two months from CSBCSaints.org and parses it to a JSON array
 exports.updateEvents = async () => {
+  const puppeteer = require('puppeteer')
   const browser = await puppeteer.launch({
     args: ['--no-sandbox'],
   })

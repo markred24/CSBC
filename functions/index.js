@@ -1,10 +1,15 @@
-const serviceAccount = require("./csbcprod-firebase-adminsdk-hyxgt-2cfbbece24.json")
-const functions = require('firebase-functions')
+const functions = require('firebase-functions/v1')
 const admin = require('firebase-admin')
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
-  databaseURL: "https://csbcprod.firebaseio.com"
-})
+let adminConfig = {
+  databaseURL: 'https://csbcprod.firebaseio.com',
+}
+try {
+  const serviceAccount = require('./csbcprod-firebase-adminsdk-hyxgt-2cfbbece24.json')
+  adminConfig.credential = admin.credential.cert(serviceAccount)
+} catch (err) {
+  // In Cloud Functions runtime, Application Default Credentials are provided automatically.
+}
+admin.initializeApp(adminConfig)
 if (process.env.FUNCTIONS_EMULATOR) { process.env.GOOGLE_APPLICATION_CREDENTIALS = "./csbcprod-firebase-adminsdk-hyxgt-2cfbbece24.json" }
 const opts = { memory: "2GB", timeoutSeconds: 60 }
 

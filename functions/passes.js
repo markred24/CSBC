@@ -4,7 +4,12 @@ if (process.env.FUNCTIONS_EMULATOR) {
 const firebase = require('./firebase')
 const nodemailer = require('nodemailer')
 const cors = require('cors')({ origin: true })
-const privateFiles = require('./private-files.json')
+let privateFiles = null
+try {
+  privateFiles = require('./private-files.json')
+} catch (err) {
+  // Optional when deploying functions that do not send pass emails.
+}
 const schedule = require('./schedule.js')
 const schoolCalendar = require('./school-calendar.js')
 const notifications = require('./notifications')

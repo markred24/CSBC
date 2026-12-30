@@ -165,7 +165,11 @@ class SettingsViewController: UITableViewController  {
 
     private func errorSending(_ error: String) {
         print("Error sending composer result:", error)
-        self.alert("An error occurred", message: "The message could not be sent. Please check your connection and try again.")
+        let detail = error.trimmingCharacters(in: .whitespacesAndNewlines)
+        let message = detail.isEmpty
+            ? "The message could not be sent. Please check your connection and try again."
+            : "The message could not be sent: \(detail)"
+        self.alert("An error occurred", message: message)
     }
 
 
@@ -260,7 +264,7 @@ class SettingsViewController: UITableViewController  {
                 CustomNetworking.sendPostRequest(url: APIEndpoints.SEND_ADMIN_NOTIFICATION_FUNCTION_URL, body: params) { response in
                     DispatchQueue.main.async {
                         guard response.status == 200 else { self.errorSending(response.message); return }
-                        self.alert("Notification sucessfully sent")
+                        self.alert("Notification successfully sent")
                     }
                 }
             }

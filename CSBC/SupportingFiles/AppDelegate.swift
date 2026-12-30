@@ -32,8 +32,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         //Notifications
         UNUserNotificationCenter.current().delegate = self
-        Messaging.messaging().delegate = self as? MessagingDelegate
-        Messaging.messaging().subscribe(toTopic: "appUser")
+        Messaging.messaging().delegate = self
         UNUserNotificationCenter.current().requestAuthorization(options:[.badge, .alert, .sound]) { (granted, error) in
             if granted { DispatchQueue.main.async {
                 application.registerForRemoteNotifications()
@@ -46,15 +45,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
       return GIDSignIn.sharedInstance.handle(url)
     }
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Messaging.messaging().apnsToken = deviceToken
         Messaging.messaging().token { (result, error) in
             if let error = error {
-                print("Error fetching remote instange ID: \(error)")
+                print("Error fetching FCM registration token: \(error)")
             } else if let result = result {
-                print("Device registered for remote notifiations. Remote instance ID token: \(result)")
-                Messaging.messaging().apnsToken = deviceToken
+                print("Device registered for remote notifications. FCM token: \(result)")
                 NotificationController.subscribeToPushNotificationTopics()
             }
         }
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        print("Failed to register for remote notifications: \(error.localizedDescription)")
     }
 
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
@@ -114,6 +117,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             return topViewControllerWithRootViewController(rootViewController: rootViewController.presentedViewController)
         }
         return rootViewController
+    }
+}
+
+extension AppDelegate: MessagingDelegate {
+    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+        guard let fcmToken = fcmToken, !fcmToken.isEmpty else { return }
+        print("Received FCM registration token: \(fcmToken)")
+        NotificationController.subscribeToPushNotificationTopics()
     }
 }
 

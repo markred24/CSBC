@@ -3,6 +3,7 @@
   "description": "Cloud Functions for Firebase",
   "scripts": {
     "lint": "eslint .",
+    "test": "node test-notifications.js",
     "serve": "firebase serve --only functions",
     "shell": "firebase functions:shell",
     "start": "npm run shell",
@@ -10,23 +11,19 @@
     "logs": "firebase functions:log"
   },
   "engines": {
-    "node": "10"
+    "node": "22"
   },
   "dependencies": {
     "cheerio": "^1.0.0-rc.3",
     "cors": "^2.8.5",
-    "firebase-admin": "^9.4.2",
-    "firebase-functions": "^3.11.0",
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0",
     "node-fetch": "^2.6.1",
-    "nodemailer": "^6.4.2",
-    "puppeteer": "^1.20.0",
-    "request": "^2.88.0",
-    "xmlhttprequest": "^1.8.0"
+    "nodemailer": "^6.9.15"
   },
   "devDependencies": {
-    "eslint": "^5.12.0",
-    "eslint-plugin-promise": "^4.0.1",
-    "firebase-functions-test": "^0.1.6"
+    "eslint": "^8.57.0",
+    "eslint-plugin-promise": "^6.6.0"
   },
   "private": true
 }

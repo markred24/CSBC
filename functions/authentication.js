@@ -30,17 +30,21 @@ exports.authenticateRequest = async (headers, additionalPermissions = []) => {
     //Ensure email has appropriate permissions
     try {
       const snapshot = await admin.database().ref('Users').once('value')
-      const allUsers = Object.values(snapshot.val())
-      const userInSystem = allUsers.find(e => e.email === userEmail)
+      const allUsers = Object.values(snapshot.val() || {})
+      const userInSystem = allUsers.find(e => e && e.email === userEmail)
       if (!userInSystem) {
         return 'User found, but is not registered as a user in the CSBC system'
       }
 
-      let allPermissionsSatisfied = additionalPermissions === [] ? null : 'User found in CSBC system, but does not have the appropriate permissions'
+      let allPermissionsSatisfied =
+        additionalPermissions.length === 0
+          ? null
+          : 'User found in CSBC system, but does not have the appropriate permissions'
       additionalPermissions.forEach(permission => {
-          console.log(userInSystem)
-          if (userInSystem[permission]) 
-            allPermissionsSatisfied = null
+        const value = userInSystem[permission]
+        if (value !== undefined && value !== null && value !== false && value !== '') {
+          allPermissionsSatisfied = null
+        }
       })
       return allPermissionsSatisfied
     } catch (err) {

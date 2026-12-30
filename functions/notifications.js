@@ -14,7 +14,7 @@ const createNotificationObject = (title, body, condition) => {
       body: body,
     },
     android: {
-      priority: 'HIGH',
+      priority: 'high',
       ttl: 86400000,
       notification: { sound: 'default' },
     },
@@ -31,33 +31,72 @@ const createNotificationObject = (title, body, condition) => {
 
 exports.createNotificationObject = createNotificationObject
 
+const parseAdminNotificationRequest = body => {
+  if (!body || typeof body !== 'object') {
+    return { error: 'Invalid parameters' }
+  }
+
+  const { message, schoolInt, title, dryRun } = body
+  const parsedSchoolInt =
+    schoolInt === undefined || schoolInt === null || schoolInt === ''
+      ? NaN
+      : Number(schoolInt)
+
+  if (
+    !Number.isInteger(parsedSchoolInt) ||
+    parsedSchoolInt < 0 ||
+    parsedSchoolInt >= constants.SCHOOL_NAMES.length
+  ) {
+    return { error: 'Invalid school selection' }
+  }
+
+  if (typeof message !== 'string' || message.trim().length === 0) {
+    return { error: 'Notification message is required' }
+  }
+
+  const trimmedTitle = typeof title === 'string' ? title.trim() : ''
+  const resolvedTitle = trimmedTitle || constants.SCHOOL_NAMES[parsedSchoolInt]
+
+  return {
+    notification: createNotificationObject(
+      resolvedTitle,
+      message.trim(),
+      constants.SCHOOL_CONDITIONALS[parsedSchoolInt]
+    ),
+    dryRun: dryRun === true,
+  }
+}
+
+exports.parseAdminNotificationRequest = parseAdminNotificationRequest
+
 exports.sendFromAdmin = async (req, res) => {
   cors(req, res, async () => {
     const unauthenticated = await authentication.authenticateRequest(req.headers, ['notificationSchool'])
     if (unauthenticated) return res.status(403).json({ message: unauthenticated })
 
-    const { message, schoolInt, title } = req.body
-    if (!req.body || !schoolInt || !constants.SCHOOL_NAMES[schoolInt] || !message)
-      return res.status(400).json({ message: 'Invalid parameters' })
+    const parsed = parseAdminNotificationRequest(req.body)
+    if (parsed.error) {
+      return res.status(400).json({ message: parsed.error })
+    }
 
-    let alertNotif = createNotificationObject(
-      title ? title : constants.SCHOOL_NAMES[schoolInt],
-      message,
-      constants.SCHOOL_CONDITIONALS[schoolInt]
-    )
+    const alertNotif = parsed.notification
     console.log('Sending alert message with body of:')
     console.log(alertNotif)
 
-    return await admin
+    return admin
       .messaging()
-      .send(alertNotif)
+      .send(alertNotif, parsed.dryRun)
       .then(response => {
         console.log('Successfully sent alert message: ', JSON.stringify(response))
-        return res.status(200).json({message: 'Successfully sent alert message: ' + JSON.stringify(response)})
+        return res.status(200).json({
+          message: 'Successfully sent alert message: ' + JSON.stringify(response),
+          dryRun: parsed.dryRun,
+        })
       })
       .catch(error => {
         console.log('Error sending message: ', error)
-        return res.status(506).json({message: 'Error sending message: ' + error})
+        const errMessage = error && error.message ? error.message : String(error)
+        return res.status(500).json({ message: 'Error sending message: ' + errMessage })
       })
   })
 }

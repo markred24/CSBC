@@ -2,6 +2,7 @@ if (process.env.FUNCTIONS_EMULATOR) {
   process.env.GOOGLE_APPLICATION_CREDENTIALS = './csbcprod-firebase-adminsdk-hyxgt-2cfbbece24.json'
 }
 const admin = require('firebase-admin')
+const constants = require('./constants.json')
 const notifications = require('./notifications.js')
 const firebase = require('./firebase')
 
@@ -39,7 +40,7 @@ async function createAndSendAlertNotification() {
   let alertNotif = notifications.createNotificationObject(
     'Alert',
     message,
-    "(('setonNotifications' in topics) || !('setonNotifications' in topics))"
+    constants.SCHOOL_CONDITIONALS[4]
   )
   try {
     let response = await admin.messaging().send(alertNotif)

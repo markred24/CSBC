@@ -12,11 +12,11 @@
         "Catholic Schools of Broome County"
     ],
     "SCHOOL_CONDITIONALS": [
-        "('setonNotifications' in topics)",
-        "('johnNotifications' in topics)",
-        "('saintsNotifications' in topics)",
-        "('jamesNotifications' in topics)",
-        "(('setonNotifications' in topics) || !('setonNotifications' in topics))"
+        "'setonNotifications' in topics",
+        "'johnNotifications' in topics",
+        "'saintsNotifications' in topics",
+        "'jamesNotifications' in topics",
+        "'appUser' in topics || 'setonNotifications' in topics || 'johnNotifications' in topics || 'saintsNotifications' in topics || 'jamesNotifications' in topics"
     ]
 }
 
