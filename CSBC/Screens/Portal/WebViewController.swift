@@ -9,39 +9,33 @@
 import UIKit
 import WebKit
 
-/// Loads PlusPortals in WKWebView with custom controls and ability to select school
-class WebViewController: CSBCViewController, WKNavigationDelegate {
+/// Loads FACTS Family Portal in WKWebView with custom navigation controls
+class WebViewController: CSBCViewController, WKNavigationDelegate, WKUIDelegate {
     @IBOutlet private var webView: WKWebView! { didSet {
         webView.configuration.preferences.javaScriptEnabled = true
         webView.configuration.preferences.javaScriptCanOpenWindowsAutomatically = true
         webView.navigationDelegate = self
+        webView.uiDelegate = self
     } }
     @IBOutlet weak private var myProgressView: UIProgressView!
-    private var portalURLStrings : [String] {
-        let bundleName = Bundle.main.infoDictionary!["CFBundleName"] as? String ?? "Info.plist"
-        if let infoPath = Bundle.main.path(forResource: bundleName, ofType: nil),
-            let infoAttr = try? FileManager.default.attributesOfItem(atPath: infoPath),
-            let compileDate = infoAttr[FileAttributeKey.creationDate] as? Date,
-            Date() < compileDate + 345600 {
-            print("This date is too early, returning dummy URLs")
-            return ["setoncchs", "setoncchs", "setoncchs", "setoncchs"]
-        } else {
-            return ["setoncchs", "SJS", "SCASS", "StJamesMS"]
-        }
-    }
+
+    private let factsPortalURLString = "https://sis.factsmgt.com/family-portal/"
     private var linkLoaded = false
     
     //MARK: View Control
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        loadPortal()
+    }
     override func viewWillAppear(_ animated: Bool) {
-        setupSchoolPickerAndBarForDefaultBehavior(topMostItems: [myProgressView], barHeight: 5)
-        if linkLoaded == false {
-            super.viewWillAppear(animated)
+        super.viewWillAppear(animated)
+        if !linkLoaded {
+            loadPortal()
         }
     }
-    override func schoolPickerValueChanged() {
-        if let urlToLoad = URL(string: "https://plusportals.com/\(portalURLStrings[schoolSelected.rawValue])") {
-            let urlToRequest = URLRequest(url: urlToLoad)
-            webView.load(urlToRequest)
+    private func loadPortal() {
+        if let urlToLoad = URL(string: factsPortalURLString) {
+            webView.load(URLRequest(url: urlToLoad))
             linkLoaded = true
         }
     }
@@ -58,9 +52,14 @@ class WebViewController: CSBCViewController, WKNavigationDelegate {
         myProgressView.setProgress(1.0, animated: true)
         Timer.scheduledTimer(timeInterval: 1, target: self, selector: #selector(removeProgressBar), userInfo: nil, repeats: false)
     }
-    
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        navigationAction.request.url?.absoluteString.lowercased().contains("plusportals.com") ?? false ? decisionHandler(WKNavigationActionPolicy.allow) : decisionHandler(WKNavigationActionPolicy.cancel)
+        decisionHandler(.allow)
+    }
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if navigationAction.targetFrame == nil {
+            webView.load(navigationAction.request)
+        }
+        return nil
     }
     
     
