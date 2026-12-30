@@ -64,11 +64,29 @@ class HomeView: UIView, AlertDelegate {
         headerImageView.isUserInteractionEnabled = true
         addSubview(headerImageView)
         
-        let barHeight : CGFloat = 14.0
+        let barHeight : CGFloat = 56.0
         
         let barView = UIView(frame: CGRect(x: 0, y: (UIApplication.shared.keyWindow?.safeAreaInsets.top ?? 0) + 119 + (alertBannerHeight ?? 0), width: UIScreen.main.bounds.width, height: barHeight))
         barView.backgroundColor = .csbcYellow
         addSubview(barView)
+        
+        let taglineLabel = UILabel()
+        taglineLabel.numberOfLines = 1
+        taglineLabel.adjustsFontSizeToFitWidth = true
+        taglineLabel.minimumScaleFactor = 0.6
+        taglineLabel.text = "Faith & Academic Excellence"
+        taglineLabel.font = UIFont(name: "gotham-bold", size: 24)!
+        taglineLabel.textColor = .white
+        taglineLabel.translatesAutoresizingMaskIntoConstraints = false
+        taglineLabel.textAlignment = .center
+        
+        barView.addSubview(taglineLabel)
+        barView.addConstraints([
+            taglineLabel.topAnchor.constraint(equalTo: barView.topAnchor),
+            taglineLabel.bottomAnchor.constraint(equalTo: barView.bottomAnchor),
+            taglineLabel.leadingAnchor.constraint(equalTo: barView.leadingAnchor, constant: 12),
+            taglineLabel.trailingAnchor.constraint(equalTo: barView.trailingAnchor, constant: -12)
+        ])
         
         let collectionView = HomeScreenCollectionView(frame: CGRect(x: 0, y: (UIApplication.shared.keyWindow?.safeAreaInsets.top ?? 0) + 117 + barHeight + (alertBannerHeight ?? 0), width: UIScreen.main.bounds.width, height: UIScreen.main.bounds.height - safeAreaInsets.top - 117 - barHeight - (alertBannerHeight ?? 0)))
         addSubview(collectionView)
