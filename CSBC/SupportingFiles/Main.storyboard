@@ -1064,69 +1064,12 @@
                             </tableViewSection>
                             <tableViewSection headerTitle="Notification Settings" id="d88-4U-YUJ">
                                 <cells>
-                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="QQw-Ry-Rze">
-                                        <rect key="frame" x="0.0" y="353.0000057220459" width="375" height="43.666667938232422"/>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="none" indentationWidth="10" id="QQw-Ry-Rze">
+                                        <rect key="frame" x="0.0" y="353.0000057220459" width="375" height="44"/>
                                         <autoresizingMask key="autoresizingMask"/>
                                         <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="QQw-Ry-Rze" id="MMs-U1-ljX">
-                                            <rect key="frame" x="0.0" y="0.0" width="375" height="43.666667938232422"/>
+                                            <rect key="frame" x="0.0" y="0.0" width="375" height="44"/>
                                             <autoresizingMask key="autoresizingMask"/>
-                                            <subviews>
-                                                <switch opaque="NO" tag="5" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="eXl-SQ-b8L">
-                                                    <rect key="frame" x="306" y="6.3333333333333321" width="51" height="30.999999999999996"/>
-                                                    <constraints>
-                                                        <constraint firstAttribute="width" constant="49" id="YiU-0J-b3I"/>
-                                                        <constraint firstAttribute="height" constant="31" id="swg-Dy-vR5"/>
-                                                    </constraints>
-                                                    <connections>
-                                                        <action selector="notificationOptInToggled:" destination="gEv-fH-LdY" eventType="valueChanged" id="raN-5s-UN5"/>
-                                                    </connections>
-                                                </switch>
-                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Daily Notifications" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="ECF-tr-aiQ" userLabel="Daily Notifications">
-                                                    <rect key="frame" x="16" y="11.000000000000002" width="280" height="21.666666666666671"/>
-                                                    <fontDescription key="fontDescription" name="Gotham-Medium" family="Gotham" pointSize="19"/>
-                                                    <color key="textColor" name="CSBCGrayLabel"/>
-                                                    <nil key="highlightedColor"/>
-                                                </label>
-                                            </subviews>
-                                            <constraints>
-                                                <constraint firstAttribute="trailing" secondItem="eXl-SQ-b8L" secondAttribute="trailing" constant="20" id="Ia3-Ce-NYW"/>
-                                                <constraint firstItem="eXl-SQ-b8L" firstAttribute="leading" secondItem="ECF-tr-aiQ" secondAttribute="trailing" constant="10" id="TQy-zq-2My"/>
-                                                <constraint firstItem="eXl-SQ-b8L" firstAttribute="centerY" secondItem="MMs-U1-ljX" secondAttribute="centerY" id="Yhm-wC-rmc"/>
-                                                <constraint firstItem="ECF-tr-aiQ" firstAttribute="bottom" secondItem="MMs-U1-ljX" secondAttribute="bottomMargin" id="hsD-Nq-vX6"/>
-                                                <constraint firstItem="ECF-tr-aiQ" firstAttribute="leading" secondItem="MMs-U1-ljX" secondAttribute="leadingMargin" id="lrc-D8-wQ9"/>
-                                                <constraint firstItem="ECF-tr-aiQ" firstAttribute="top" secondItem="MMs-U1-ljX" secondAttribute="topMargin" id="ts6-C9-fMp"/>
-                                            </constraints>
-                                        </tableViewCellContentView>
-                                        <color key="backgroundColor" systemColor="tableCellGroupedBackgroundColor"/>
-                                    </tableViewCell>
-                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="none" indentationWidth="10" id="Dtm-9X-001">
-                                        <rect key="frame" x="0.0" y="396.66667366027832" width="375" height="48"/>
-                                        <autoresizingMask key="autoresizingMask"/>
-                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="Dtm-9X-001" id="Dtm-9X-002">
-                                            <rect key="frame" x="0.0" y="0.0" width="375" height="48"/>
-                                            <autoresizingMask key="autoresizingMask"/>
-                                            <subviews>
-                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Notification Time" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Dtm-9X-003" userLabel="Notification Time">
-                                                    <rect key="frame" x="16" y="11" width="210" height="26"/>
-                                                    <fontDescription key="fontDescription" name="Gotham-Medium" family="Gotham" pointSize="19"/>
-                                                    <color key="textColor" name="CSBCGrayLabel"/>
-                                                    <nil key="highlightedColor"/>
-                                                </label>
-                                                <datePicker contentMode="scaleToFill" contentHorizontalAlignment="trailing" contentVerticalAlignment="center" datePickerMode="time" style="compact" translatesAutoresizingMaskIntoConstraints="NO" id="Dtm-9X-004">
-                                                    <rect key="frame" x="236" y="7" width="119" height="34"/>
-                                                    <connections>
-                                                        <action selector="dailyNotificationTimeChanged:" destination="gEv-fH-LdY" eventType="valueChanged" id="Dtm-9X-005"/>
-                                                    </connections>
-                                                </datePicker>
-                                            </subviews>
-                                            <constraints>
-                                                <constraint firstItem="Dtm-9X-003" firstAttribute="leading" secondItem="Dtm-9X-002" secondAttribute="leadingMargin" id="Dtm-9X-006"/>
-                                                <constraint firstItem="Dtm-9X-003" firstAttribute="top" secondItem="Dtm-9X-002" secondAttribute="topMargin" id="Dtm-9X-007"/>
-                                                <constraint firstItem="Dtm-9X-003" firstAttribute="bottom" secondItem="Dtm-9X-002" secondAttribute="bottomMargin" id="Dtm-9X-008"/>
-                                                <constraint firstItem="Dtm-9X-004" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="Dtm-9X-003" secondAttribute="trailing" constant="10" id="Dtm-9X-009"/>
-                                                <constraint firstItem="Dtm-9X-004" firstAttribute="centerY" secondItem="Dtm-9X-002" secondAttribute="centerY" id="Dtm-9X-010"/>
-                                                <constraint firstAttribute="trailing" secondItem="Dtm-9X-004" secondAttribute="trailing" constant="20" id="Dtm-9X-011"/>
-                                            </constraints>
                                         </tableViewCellContentView>
                                         <color key="backgroundColor" systemColor="tableCellGroupedBackgroundColor"/>
                                     </tableViewCell>
@@ -1245,8 +1188,6 @@
                     </tableView>
                     <connections>
                         <outlet property="copyrightLabel" destination="0LD-El-sQi" id="lrQ-Kv-X2C"/>
-                        <outlet property="dailyNotificationTimePicker" destination="Dtm-9X-004" id="Dtm-9X-012"/>
-                        <outlet property="deliverNotificationsSwitch" destination="eXl-SQ-b8L" id="2Sp-EM-0fW"/>
                         <outlet property="secondAdminSettingsLabel" destination="Pfq-H0-sFi" id="d3X-7M-6Li"/>
                         <outlet property="versionLabel" destination="kBL-08-acR" id="zFY-hm-93D"/>
                         <outletCollection property="settingsSwitch" destination="hyF-i7-8cj" collectionClass="NSMutableArray" id="gDO-ip-EHZ"/>

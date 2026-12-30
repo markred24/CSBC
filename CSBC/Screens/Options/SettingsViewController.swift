@@ -10,8 +10,6 @@ import UIKit
 
 ///Controls all settings switches and receives time from datePicker. Updates Firebase through NotificationController
 class SettingsViewController: UITableViewController  {
-    @IBOutlet weak private var deliverNotificationsSwitch: UISwitch!
-    @IBOutlet weak private var dailyNotificationTimePicker: UIDatePicker!
     @IBOutlet private var settingsSwitch: [UISwitch]!
     @IBOutlet weak private var copyrightLabel: UILabel! { didSet {
         copyrightLabel.text = "© \(Date().yearString()) Catholic Schools of Broome County"
@@ -20,8 +18,72 @@ class SettingsViewController: UITableViewController  {
         versionLabel.text = Bundle.versionString
         } }
     @IBOutlet weak var secondAdminSettingsLabel: UILabel!
-    
-    
+
+    private lazy var deliverNotificationsSwitch: UISwitch = {
+        let toggle = UISwitch()
+        toggle.translatesAutoresizingMaskIntoConstraints = false
+        toggle.addTarget(self, action: #selector(notificationOptInToggled(_:)), for: .valueChanged)
+        return toggle
+    }()
+
+    private lazy var dailyNotificationTimePicker: UIDatePicker = {
+        let picker = UIDatePicker()
+        picker.translatesAutoresizingMaskIntoConstraints = false
+        picker.datePickerMode = .time
+        picker.preferredDatePickerStyle = .compact
+        picker.tintColor = .csbcYellow
+        picker.addTarget(self, action: #selector(dailyNotificationTimeChanged(_:)), for: .valueChanged)
+        return picker
+    }()
+
+    private lazy var dailyNotificationsCell: UITableViewCell = {
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+        cell.selectionStyle = .none
+        cell.backgroundColor = .secondarySystemGroupedBackground
+
+        let label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.text = "Daily Notifications"
+        label.font = UIFont(name: "Gotham-Medium", size: 19) ?? UIFont.systemFont(ofSize: 19, weight: .medium)
+        label.textColor = .csbcGrayLabel
+
+        cell.contentView.addSubview(label)
+        cell.contentView.addSubview(deliverNotificationsSwitch)
+
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: cell.contentView.layoutMarginsGuide.leadingAnchor),
+            label.centerYAnchor.constraint(equalTo: cell.contentView.centerYAnchor),
+            label.trailingAnchor.constraint(lessThanOrEqualTo: deliverNotificationsSwitch.leadingAnchor, constant: -10),
+            deliverNotificationsSwitch.trailingAnchor.constraint(equalTo: cell.contentView.trailingAnchor, constant: -20),
+            deliverNotificationsSwitch.centerYAnchor.constraint(equalTo: cell.contentView.centerYAnchor)
+        ])
+        return cell
+    }()
+
+    private lazy var notificationTimeCell: UITableViewCell = {
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+        cell.selectionStyle = .none
+        cell.backgroundColor = .secondarySystemGroupedBackground
+
+        let label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.text = "Notification Time"
+        label.font = UIFont(name: "Gotham-Medium", size: 19) ?? UIFont.systemFont(ofSize: 19, weight: .medium)
+        label.textColor = .csbcGrayLabel
+
+        cell.contentView.addSubview(label)
+        cell.contentView.addSubview(dailyNotificationTimePicker)
+
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: cell.contentView.layoutMarginsGuide.leadingAnchor),
+            label.centerYAnchor.constraint(equalTo: cell.contentView.centerYAnchor),
+            label.trailingAnchor.constraint(lessThanOrEqualTo: dailyNotificationTimePicker.leadingAnchor, constant: -10),
+            dailyNotificationTimePicker.trailingAnchor.constraint(equalTo: cell.contentView.trailingAnchor, constant: -16),
+            dailyNotificationTimePicker.centerYAnchor.constraint(equalTo: cell.contentView.centerYAnchor)
+        ])
+        return cell
+    }()
+
     private let userDefaults = UserDefaults.standard
     private var notificationSchool : Int? { UserDefaults.standard.value(forKey: "notificationSchool") as? Int }
     private var allSchoolsOff : Bool {
@@ -30,8 +92,8 @@ class SettingsViewController: UITableViewController  {
     private var allSchoolsOn : Bool {
         settingsSwitch[0].isOn && settingsSwitch[1].isOn && settingsSwitch[2].isOn && settingsSwitch[3].isOn
     }
-    
-    
+
+
     //MARK: View Control
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -40,12 +102,10 @@ class SettingsViewController: UITableViewController  {
         deliverNotificationsSwitch.isOn = NotificationController.notificationSettings.shouldDeliver
         configureDailyTimePicker()
         configureAdminLabels()
+        tableView.reloadData()
     }
-    
+
     private func configureDailyTimePicker() {
-        dailyNotificationTimePicker.datePickerMode = .time
-        dailyNotificationTimePicker.preferredDatePickerStyle = .compact
-        dailyNotificationTimePicker.tintColor = .csbcNavBarBackground
         let settings = NotificationController.notificationSettings
         var comps = Calendar.current.dateComponents([.year, .month, .day], from: Date())
         comps.hour = settings.resolvedHour
@@ -54,8 +114,8 @@ class SettingsViewController: UITableViewController  {
             dailyNotificationTimePicker.setDate(date, animated: false)
         }
     }
-    
-    
+
+
     //MARK: Button Listeners
     @IBAction private func settingsSwitchToggled(_ sender: UIButton?) { //school switches
         guard let tag = sender?.tag else { return }
@@ -68,22 +128,27 @@ class SettingsViewController: UITableViewController  {
         }
         userDefaults.set(settingsSwitch[4].isOn, forKey: "showAllSchools")
     }
-    @IBAction private func notificationOptInToggled(_ sender: UIButton?) { //daily notifications switch (independent of admin push notifications)
-        NotificationController.notificationSettings.shouldDeliver = deliverNotificationsSwitch.isOn
-        tableView.reloadSections(IndexSet(integer: 2), with: .automatic)
+    @objc private func notificationOptInToggled(_ sender: UISwitch) { //daily notifications switch (independent of admin push notifications)
+        let wasEnabled = NotificationController.notificationSettings.shouldDeliver
+        let isEnabled = sender.isOn
+        NotificationController.notificationSettings.shouldDeliver = isEnabled
+        guard wasEnabled != isEnabled else { return }
+        let timeRow = IndexPath(row: 1, section: 2)
+        if isEnabled {
+            tableView.insertRows(at: [timeRow], with: .fade)
+        } else {
+            tableView.deleteRows(at: [timeRow], with: .fade)
+        }
     }
-    @IBAction private func dailyNotificationTimeChanged(_ sender: UIDatePicker) {
+    @objc private func dailyNotificationTimeChanged(_ sender: UIDatePicker) {
         let components = Calendar.current.dateComponents([.hour, .minute], from: sender.date)
         var updated = NotificationController.notificationSettings
         updated.dailyNotificationHour = components.hour ?? 7
         updated.dailyNotificationMinute = components.minute ?? 0
         NotificationController.notificationSettings = updated
     }
-    
 
-    
-    
-    
+
     //MARK: Other methods
     func refreshTable() { //Called by container on login state change
         tableView.reloadData()
@@ -97,14 +162,66 @@ class SettingsViewController: UITableViewController  {
             secondAdminSettingsLabel.text = ""
         }
     }
-    
+
     private func errorSending(_ error: String) {
         print("Error sending composer result:", error)
         self.alert("An error occurred", message: "The message could not be sent. Please check your connection and try again.")
     }
-    
-    
-    // MARK: - Table View Delegate Methods
+
+
+    // MARK: - Table View Data Source & Delegate Methods
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        if section == 2 {
+            return NotificationController.notificationSettings.shouldDeliver ? 2 : 1
+        } else if section == 3 {
+            if notificationSchool != nil {
+                return 1
+            } else {
+                return 0
+            }
+        } else {
+            return super.tableView(tableView, numberOfRowsInSection: section)
+        }
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        if indexPath.section == 2 {
+            return indexPath.row == 0 ? dailyNotificationsCell : notificationTimeCell
+        }
+        return super.tableView(tableView, cellForRowAt: indexPath)
+    }
+
+    override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        if indexPath.section == 2 {
+            return indexPath.row == 0 ? 48 : 52
+        }
+        return super.tableView(tableView, heightForRowAt: indexPath)
+    }
+
+    override func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
+        if indexPath.section == 2 {
+            return indexPath.row == 0 ? 48 : 52
+        }
+        return super.tableView(tableView, estimatedHeightForRowAt: indexPath)
+    }
+
+    override func tableView(_ tableView: UITableView, indentationLevelForRowAt indexPath: IndexPath) -> Int {
+        if indexPath.section == 2 {
+            return 0
+        }
+        return super.tableView(tableView, indentationLevelForRowAt: indexPath)
+    }
+
+    override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+        if section == 3 && notificationSchool != nil {
+            return "Admin Settings"
+        } else if section == 3 {
+            return nil
+        } else {
+            return super.tableView(tableView, titleForHeaderInSection: section)
+        }
+    }
+
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         if indexPath.section == 4, indexPath.row == 0 { //STEM NIGHT
@@ -145,28 +262,4 @@ class SettingsViewController: UITableViewController  {
             present(notificationVC, animated: true)
         }
     }
-    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        if section == 2 {
-            return NotificationController.notificationSettings.shouldDeliver ? 2 : 1
-        } else if section == 3 {
-            if notificationSchool != nil {
-                return 1
-            } else {
-                return 0
-            }
-        } else {
-            return super.tableView(tableView, numberOfRowsInSection: section)
-        }
-        
-    }
-    override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        if section == 3 && notificationSchool != nil {
-            return "Admin Settings"
-        } else if section == 3 {
-            return nil
-        } else {
-            return super.tableView(tableView, titleForHeaderInSection: section)
-        }
-    }
 }
-
