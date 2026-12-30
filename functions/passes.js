@@ -6,6 +6,7 @@ const nodemailer = require('nodemailer')
 const cors = require('cors')({ origin: true })
 const privateFiles = require('./private-files.json')
 const schedule = require('./schedule.js')
+const schoolCalendar = require('./school-calendar.js')
 const notifications = require('./notifications')
 const authentication = require('./authentication.js')
 
@@ -15,8 +16,7 @@ exports.toggleHandler = async (req, res) => {
     const unauthenticated = await authentication.authenticateRequest(req.headers, ['toggleAccess', 'dashboardAccess'])
     if (unauthenticated) return res.status(403).json({ message: unauthenticated })
 
-    const dateString = firebase.getDatabaseReadableDateString(new Date())
-    const schoolToday = await firebase.getDataFromRef('DaySchedule/highSchool/' + dateString)
+    const schoolToday = await schoolCalendar.isSchoolDayToday('highSchool')
     const period = await schedule.getCurrentPeriod()
 
     const { id, location, forceSign } = req.body

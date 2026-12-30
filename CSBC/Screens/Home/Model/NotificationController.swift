@@ -10,7 +10,7 @@ import Foundation
 import Firebase
 import FirebaseMessaging
 
-/// Retrieves user's notification preferences, queues local day notifications, subscribes users to push notifications
+/// Retrieves user's notification preferences and subscribes users to push notifications
 class NotificationController {
     private static let userDefaults = UserDefaults.standard
     
@@ -26,7 +26,6 @@ class NotificationController {
         fmt.dateFormat = "MM/dd/yyyy"
         return fmt
     }
-    private static let dayScheduleLite = DaySchedule()
     
     static var notificationSettings : NotificationSettings {
         get {

@@ -17,9 +17,9 @@ class TodayViewController: UIViewController {
     
     
     //MARK: Init Methods
-    init(date : Date, dayOfCycle : Int?, athleticsModel : Set<AthleticsModel>?, eventsModel : Set<EventsModel>?) {
+    init(date : Date, isSchoolDay : Bool, athleticsModel : Set<AthleticsModel>?, eventsModel : Set<EventsModel>?) {
         self.date = date
-        self.todayView = TodayView(forDay: dayOfCycle ?? 0)
+        self.todayView = TodayView(date: date, isSchoolDay: isSchoolDay)
         self.todayDataSource = TodayDataSource(todaysEvents: eventsModel, todaysAthletics: athleticsModel, date: date)
         super.init(nibName: nil, bundle: nil)
         todayView.tableView.dataSource = todayDataSource

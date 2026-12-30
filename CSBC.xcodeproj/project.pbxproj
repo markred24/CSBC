@@ -72,7 +72,7 @@
 		26ADFE1A22442FA200A557C5 /* saintssickpolicy19-20.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 26ADFE1922442FA100A557C5 /* saintssickpolicy19-20.pdf */; };
 		26ADFE1C22442FA600A557C5 /* saintscafeteriainf19-20.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 26ADFE1B22442FA600A557C5 /* saintscafeteriainf19-20.pdf */; };
 		26ADFE422246A1CE00A557C5 /* ContactViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26ADFE412246A1CE00A557C5 /* ContactViewController.swift */; };
-		26B75AED22279B7100D109EC /* DaySchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B75AEC22279B7100D109EC /* DaySchedule.swift */; };
+		26B75AED22279B7100D109EC /* SchoolCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B75AEC22279B7100D109EC /* SchoolCalendar.swift */; };
 		26B90BA2223B050A00B92936 /* elementarySchoolDress.html in Resources */ = {isa = PBXBuildFile; fileRef = 26B90BA1223B050900B92936 /* elementarySchoolDress.html */; };
 		26B90BA4223B282C00B92936 /* middleSchoolDress.html in Resources */ = {isa = PBXBuildFile; fileRef = 26B90BA3223B282C00B92936 /* middleSchoolDress.html */; };
 		26B90BA6223B284500B92936 /* highSchoolDress.html in Resources */ = {isa = PBXBuildFile; fileRef = 26B90BA5223B284500B92936 /* highSchoolDress.html */; };
@@ -191,7 +191,7 @@
 		26ADFE1922442FA100A557C5 /* saintssickpolicy19-20.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "saintssickpolicy19-20.pdf"; sourceTree = "<group>"; };
 		26ADFE1B22442FA600A557C5 /* saintscafeteriainf19-20.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "saintscafeteriainf19-20.pdf"; sourceTree = "<group>"; };
 		26ADFE412246A1CE00A557C5 /* ContactViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactViewController.swift; sourceTree = "<group>"; };
-		26B75AEC22279B7100D109EC /* DaySchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaySchedule.swift; sourceTree = "<group>"; };
+		26B75AEC22279B7100D109EC /* SchoolCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchoolCalendar.swift; sourceTree = "<group>"; };
 		26B90BA1223B050900B92936 /* elementarySchoolDress.html */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.html; path = elementarySchoolDress.html; sourceTree = "<group>"; };
 		26B90BA3223B282C00B92936 /* middleSchoolDress.html */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.html; path = middleSchoolDress.html; sourceTree = "<group>"; };
 		26B90BA5223B284500B92936 /* highSchoolDress.html */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.html; path = highSchoolDress.html; sourceTree = "<group>"; };
@@ -318,7 +318,7 @@
 		2637A68422FF0F2E0097EDD1 /* Model */ = {
 			isa = PBXGroup;
 			children = (
-				26B75AEC22279B7100D109EC /* DaySchedule.swift */,
+				26B75AEC22279B7100D109EC /* SchoolCalendar.swift */,
 				26C36D4B22F4BDE9003B6CE3 /* TodayDataParser.swift */,
 				26C36D4922F4B3AB003B6CE3 /* TodayDataSource.swift */,
 			);
@@ -963,7 +963,7 @@
 				26C36D4C22F4BDE9003B6CE3 /* TodayDataParser.swift in Sources */,
 				2614F77F229B88F000EC6030 /* CustomNetworking.swift in Sources */,
 				266A6A0123481F4C006848E9 /* SettingsContainerViewController.swift in Sources */,
-				26B75AED22279B7100D109EC /* DaySchedule.swift in Sources */,
+				26B75AED22279B7100D109EC /* SchoolCalendar.swift in Sources */,
 				2618D3302325483B00E16C21 /* HomeView.swift in Sources */,
 				26858BC52226292700ADDD1F /* AthleticsDataParser.swift in Sources */,
 				2682D3DA22D05BF000072492 /* ContactMailDelegate.swift in Sources */,

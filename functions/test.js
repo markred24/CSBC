@@ -2,7 +2,6 @@ if (process.env.FUNCTIONS_EMULATOR) {
   process.env.GOOGLE_APPLICATION_CREDENTIALS =
     "./csbcprod-firebase-adminsdk-hyxgt-2cfbbece24.json"
 }
-const daySchedule = require('./day-schedule.js')
 const lunch = require('./lunch.js')
 const admin = require('firebase-admin')
 const passes = require('./passes')

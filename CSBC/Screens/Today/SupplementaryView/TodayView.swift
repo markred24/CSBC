@@ -14,10 +14,12 @@ class TodayView: UIView {
     private var headerLabel : UILabel!
     private var headerView : UIView!
     var tableView : UITableView!
-    private let dayOfCycle : Int!
+    private let date : Date
+    private let isSchoolDay : Bool
     
-    init(forDay day : Int) {
-        self.dayOfCycle = day
+    init(date : Date, isSchoolDay : Bool) {
+        self.date = date
+        self.isSchoolDay = isSchoolDay
         super.init(frame: CGRect.zero)
         createHeaderLabel()
         createHeaderView()
@@ -31,7 +33,12 @@ class TodayView: UIView {
     private func createHeaderLabel() {
         headerLabel = UILabel(frame: CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 43))
         headerLabel.font = UIFont(name: "Gotham-Bold", size: 39)
-        headerLabel.text = dayOfCycle > 0 && dayOfCycle < 7 ? "Today is Day \(dayOfCycle!)" : "There is no school today"
+        let isToday = Calendar.current.isDateInToday(date)
+        if isSchoolDay {
+            headerLabel.text = isToday ? "Today is \(date.dayOfWeekString())" : date.dayOfWeekString()
+        } else {
+            headerLabel.text = isToday ? "There is no school today" : "There is no school"
+        }
         headerLabel.numberOfLines = 0
         headerLabel.adjustsFontSizeToFitWidth = true
         headerLabel.minimumScaleFactor = 0.5

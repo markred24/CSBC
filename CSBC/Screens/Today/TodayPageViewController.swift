@@ -28,7 +28,7 @@ class TodayPageViewController: UIPageViewController, UIPageViewControllerDataSou
         self.dataSource = self
         let controller = TodayViewController(
             date: dateSentToCurrentPageVC,
-            dayOfCycle: DaySchedule.day(on: dateSentToCurrentPageVC, for: schoolSelected),
+            isSchoolDay: SchoolCalendar.isSchoolDay(on: dateSentToCurrentPageVC, for: schoolSelected),
             athleticsModel: todayParser.athletics(forDate: dateSentToCurrentPageVC),
             eventsModel: todayParser.events(forDate: dateSentToCurrentPageVC))
         self.setViewControllers([controller], direction: .forward, animated: false, completion: nil)
@@ -42,14 +42,14 @@ class TodayPageViewController: UIPageViewController, UIPageViewControllerDataSou
             guard let currentDate = (viewControllers![0] as! TodayViewController).date else { fatalError("Date is nil") }
             let controller = TodayViewController(
                 date: currentDate,
-                dayOfCycle: DaySchedule.day(on: currentDate, for: schoolSelected),
+                isSchoolDay: SchoolCalendar.isSchoolDay(on: currentDate, for: schoolSelected),
                 athleticsModel: todayParser.athletics(forDate: currentDate),
                 eventsModel: todayParser.events(forDate: currentDate))
             self.setViewControllers([controller], direction: .forward, animated: false, completion: nil)
         } else {
             let controller = TodayViewController(
                 date: Date(),
-                dayOfCycle: DaySchedule.day(on: Date(), for: schoolSelected),
+                isSchoolDay: SchoolCalendar.isSchoolDay(on: Date(), for: schoolSelected),
                 athleticsModel: todayParser.athletics(forDate: Date()),
                 eventsModel: todayParser.events(forDate: Date()))
             self.setViewControllers([controller], direction: .forward, animated: false, completion: nil)
@@ -58,7 +58,7 @@ class TodayPageViewController: UIPageViewController, UIPageViewControllerDataSou
     func storeDateSelected(date : Date) {
         let controller = TodayViewController(
             date: date,
-            dayOfCycle: DaySchedule.day(on: date, for: schoolSelected),
+            isSchoolDay: SchoolCalendar.isSchoolDay(on: date, for: schoolSelected),
             athleticsModel: todayParser.athletics(forDate: date),
             eventsModel: todayParser.events(forDate: date))
         pagerDelegate.dateToShow = date
@@ -73,7 +73,7 @@ class TodayPageViewController: UIPageViewController, UIPageViewControllerDataSou
         dateSentToPreviousPageVC -= 86400
         let controller = TodayViewController(
             date: dateSentToPreviousPageVC,
-            dayOfCycle: DaySchedule.day(on: dateSentToPreviousPageVC, for: schoolSelected),
+            isSchoolDay: SchoolCalendar.isSchoolDay(on: dateSentToPreviousPageVC, for: schoolSelected),
             athleticsModel: todayParser.athletics(forDate: dateSentToPreviousPageVC),
             eventsModel: todayParser.events(forDate: dateSentToPreviousPageVC))
         return controller
@@ -82,7 +82,7 @@ class TodayPageViewController: UIPageViewController, UIPageViewControllerDataSou
         dateSentToNextPageVC += 86400
         let controller = TodayViewController(
             date: dateSentToNextPageVC,
-            dayOfCycle: DaySchedule.day(on: dateSentToNextPageVC, for: schoolSelected),
+            isSchoolDay: SchoolCalendar.isSchoolDay(on: dateSentToNextPageVC, for: schoolSelected),
             athleticsModel: todayParser.athletics(forDate: dateSentToNextPageVC),
             eventsModel: todayParser.events(forDate: dateSentToNextPageVC))
         return controller

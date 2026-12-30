@@ -25,7 +25,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         print("Application successfully loaded: Version \(Bundle.versionString)")
         
         LunchMenuRetriever.downloadLunchMenus()
-        DaySchedule.retrieveFromFirebase()
+        SchoolCalendar.retrieveFromFirebase()
         
         //Notifications
         UNUserNotificationCenter.current().delegate = self

@@ -13,8 +13,8 @@ const alerts = require('./alerts.js')
 exports.checkForAlerts = functions.region('us-east4').runWith(opts).pubsub.schedule('every 5 minutes').timeZone('America/New_York').onRun(alerts.checkForAlerts)
 
 
-const daySchedule = require('./day-schedule.js')
-exports.updateDayScheduleOnDatesUpdate = functions.region('us-east4').database.ref('/Dates').onUpdate(daySchedule.update)
+const schoolCalendar = require('./school-calendar.js')
+exports.cleanDatesOnUpdate = functions.region('us-east4').database.ref('/Dates').onUpdate(schoolCalendar.cleanDatesOnUpdate)
 
 
 const passes = require("./passes.js")
@@ -27,17 +27,13 @@ const schedule = require("./schedule.js")
 exports.createTimesInUse = functions.database.ref("/Schools/seton/scheduleInUse").onUpdate(schedule.createTimesInUse)
 
 
-const alexa = require("./alexa.js")
-exports.getDayForDate = functions.region('us-east4').https.onRequest(alexa.getDayForDate)
-
-
 const events = require('./events.js')
 exports.autoUpdateEvents = functions.runWith(opts).region('us-east4').pubsub.schedule('25 * * * *').timeZone('America/New_York').onRun(events.updateEvents)
 exports.testEvents = functions.region('us-east4').runWith(opts).https.onRequest(events.updateEvents)
 
 
 const morningNotifications = require('./morning-notifications.js')
-exports.scheduledDayScheduleNotifications = functions.region("us-east4").pubsub.schedule("00 07 * * *").timeZone("America/New_York").onRun(morningNotifications.createAndSend)
+exports.scheduledMorningNotifications = functions.region("us-east4").pubsub.schedule("00 07 * * *").timeZone("America/New_York").onRun(morningNotifications.createAndSend)
 
 
 const notifications = require('./notifications.js')
