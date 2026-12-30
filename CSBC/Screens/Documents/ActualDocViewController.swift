@@ -13,6 +13,19 @@ import PDFKit
 class ActualDocViewController: UIViewController {
     @IBOutlet weak private var pdfView: PDFView!
     var documentToDisplay : PDFDocument?
+    var documentTitle : String = ""
+
+    static func instantiate(pdfResourceName: String, title: String = "") -> ActualDocViewController? {
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+        guard let vc = storyboard.instantiateViewController(withIdentifier: "ActualDocViewController") as? ActualDocViewController else {
+            return nil
+        }
+        vc.documentTitle = title
+        if let path = Bundle.main.path(forResource: pdfResourceName, ofType: "pdf") {
+            vc.documentToDisplay = PDFDocument(url: URL(fileURLWithPath: path))
+        }
+        return vc
+    }
     
     
     //MARK: View Control
@@ -20,7 +33,7 @@ class ActualDocViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .csbcAccentGray
         self.navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .action, target: self, action: #selector(shareButtonPressed))
-        self.navigationItem.title = ""
+        self.navigationItem.title = documentTitle
     }
     override func viewWillAppear(_ animated: Bool) {
         configurePDFToDisplay()
@@ -65,7 +78,7 @@ class ActualDocViewController: UIViewController {
             pdfView.document = doc
             pdfView.displayMode = .singlePageContinuous
             pdfView.autoScales = true
-            let defaultScale = pdfView.scaleFactorForSizeToFit - 0.07
+            let defaultScale = max(0.1, pdfView.scaleFactorForSizeToFit - 0.07)
             pdfView.scaleFactor = defaultScale
             pdfView.maxScaleFactor = 4.0
             pdfView.minScaleFactor = defaultScale

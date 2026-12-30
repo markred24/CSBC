@@ -28,7 +28,7 @@
 		2653118122355BD6009C5512 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2653118022355BD6009C5512 /* Extensions.swift */; };
 		2659E04C22F131CA00016DDE /* sccbellschedule19-20.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2659E04622F131C600016DDE /* sccbellschedule19-20.pdf */; };
 		2659E04D22F131CA00016DDE /* scchandbook19-20.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2659E04722F131C600016DDE /* scchandbook19-20.pdf */; };
-		2659E04E22F131CA00016DDE /* csbccalendar19-20.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2659E04822F131C700016DDE /* csbccalendar19-20.pdf */; };
+		2659E04E22F131CA00016DDE /* csbccalendar26-27.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2659E04822F131C700016DDE /* csbccalendar26-27.pdf */; };
 		2659E04F22F131CA00016DDE /* sccdresscode19-20.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2659E04922F131C700016DDE /* sccdresscode19-20.pdf */; };
 		2659E05022F131CA00016DDE /* scccoursedescription19-20.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2659E04A22F131CA00016DDE /* scccoursedescription19-20.pdf */; };
 		2659E05122F131CA00016DDE /* sccmonthlycalendar19-20.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2659E04B22F131CA00016DDE /* sccmonthlycalendar19-20.pdf */; };
@@ -147,7 +147,7 @@
 		2653118022355BD6009C5512 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
 		2659E04622F131C600016DDE /* sccbellschedule19-20.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "sccbellschedule19-20.pdf"; sourceTree = "<group>"; };
 		2659E04722F131C600016DDE /* scchandbook19-20.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "scchandbook19-20.pdf"; sourceTree = "<group>"; };
-		2659E04822F131C700016DDE /* csbccalendar19-20.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "csbccalendar19-20.pdf"; sourceTree = "<group>"; };
+		2659E04822F131C700016DDE /* csbccalendar26-27.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "csbccalendar26-27.pdf"; sourceTree = "<group>"; };
 		2659E04922F131C700016DDE /* sccdresscode19-20.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "sccdresscode19-20.pdf"; sourceTree = "<group>"; };
 		2659E04A22F131CA00016DDE /* scccoursedescription19-20.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "scccoursedescription19-20.pdf"; sourceTree = "<group>"; };
 		2659E04B22F131CA00016DDE /* sccmonthlycalendar19-20.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "sccmonthlycalendar19-20.pdf"; sourceTree = "<group>"; };
@@ -687,7 +687,7 @@
 		26FD7689223C64F6003B57D9 /* PDF Files */ = {
 			isa = PBXGroup;
 			children = (
-				2659E04822F131C700016DDE /* csbccalendar19-20.pdf */,
+				2659E04822F131C700016DDE /* csbccalendar26-27.pdf */,
 				2659E04622F131C600016DDE /* sccbellschedule19-20.pdf */,
 				2659E04A22F131CA00016DDE /* scccoursedescription19-20.pdf */,
 				2659E04922F131C700016DDE /* sccdresscode19-20.pdf */,
@@ -811,7 +811,7 @@
 				26894D4D21EFACFE00691C97 /* Gotham-XLight.otf in Resources */,
 				26DD56C322BB3BC5005E109B /* middleSchoolDressDark.html in Resources */,
 				26C0F00723713D7D0067B2DB /* AthleticsTableViewCell.xib in Resources */,
-				2659E04E22F131CA00016DDE /* csbccalendar19-20.pdf in Resources */,
+				2659E04E22F131CA00016DDE /* csbccalendar26-27.pdf in Resources */,
 				26684B01221FA70800830975 /* Gotham Book Regular.otf in Resources */,
 				26C954E6237BA9C40061E085 /* TodayTextViewTableViewCell.xib in Resources */,
 				26DC0B71222B17E600371B61 /* Montserrat-Italic.otf in Resources */,

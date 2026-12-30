@@ -13,7 +13,7 @@ import PDFKit
 class DocumentsViewController: CSBCViewController, UITableViewDataSource, UITableViewDelegate {
     @IBOutlet private var tableView: UITableView!
     private let documentTitles = [["SCC Parent - Student Handbook", "SCC Bell Schedule", "SCC Course Description and Information Guide", "SCC Monthly Calendar", "CSBC Calendar", "SCC Dress Code"],[],["All Saints Cafeteria Info","All Saints Illness Policy"],["St. James Parent - Student Handbook","St. James Code of Conduct"]]
-    private let pdfTitleStrings = [["scchandbook","sccbellschedule","scccoursedescription","sccmonthlycalendar","csbccalendar","sccdresscode"],[],["saintscafeteriainfo","saintssickpolicy"],["jameshandbook","jamescodeofconduct"]]
+    private let pdfFileNames = [["scchandbook19-20","sccbellschedule19-20","scccoursedescription19-20","sccmonthlycalendar19-20","csbccalendar26-27","sccdresscode19-20"],[],["saintscafeteriainfo19-20","saintssickpolicy19-20"],["jameshandbook19-20","jamescodeofconduct19-20"]]
     
     
     //MARK: View Control
@@ -50,7 +50,9 @@ class DocumentsViewController: CSBCViewController, UITableViewDataSource, UITabl
      override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         if segue.identifier == "toDocument" {
             let childVC = segue.destination as! ActualDocViewController
-            if let path = Bundle.main.path(forResource: "\(pdfTitleStrings[schoolSelected.rawValue][tableView.indexPathForSelectedRow?.row ?? 0])19-20", ofType: "pdf") {
+            let selectedRow = tableView.indexPathForSelectedRow?.row ?? 0
+            childVC.documentTitle = documentTitles[schoolSelected.rawValue][selectedRow]
+            if let path = Bundle.main.path(forResource: pdfFileNames[schoolSelected.rawValue][selectedRow], ofType: "pdf") {
                 let url = URL(fileURLWithPath: path)
                 childVC.documentToDisplay = PDFDocument(url: url)
             }

@@ -22,7 +22,12 @@ class CSBCSearchUI : UIView {
     
     private let header = UIView()
     private let bar = UIView()
+    private var topLinkContainer : UIView?
+    private var contentTopAnchor : NSLayoutYAxisAnchor {
+        return topLinkContainer?.bottomAnchor ?? header.bottomAnchor
+    }
     private var backgroundButtonPressed : () -> Void
+    private var topLinkPressed : () -> Void
     private var configuration : CSBCSearchConfiguration
     
     private var navBarColor : UIColor {
@@ -41,21 +46,26 @@ class CSBCSearchUI : UIView {
         } else { return .csbcYellow }
     }
     
-    init(loadingSymbol : UIActivityIndicatorView, tableView : UITableView, searchController : UISearchController, configuration : CSBCSearchConfiguration, backgroundButtonPressed : @escaping () -> Void) {
+    init(loadingSymbol : UIActivityIndicatorView, tableView : UITableView, searchController : UISearchController, configuration : CSBCSearchConfiguration, backgroundButtonPressed : @escaping () -> Void, topLinkPressed : @escaping () -> Void = {}) {
         self.configuration = configuration
         self.backgroundButtonPressed = backgroundButtonPressed
+        self.topLinkPressed = topLinkPressed
         super.init(frame: UIScreen.main.bounds)
         translatesAutoresizingMaskIntoConstraints = true
         backgroundColor = navBarColor
         configureNavHeaderBackground()
         configureHeader(header)
         configureBackgroundView()
+        configureTopLinkBarIfNeeded()
         configureBackgroundLabel(emptyDataLabel)
         configureBackgroundButton(backgroundButton)
         configureYellowBar(bar)
         configureSearchBar(controller: searchController)
         configureTableView(tableView)
         configureLoadingSymbol(loadingSymbol)
+        if let topLinkContainer = topLinkContainer {
+            bringSubviewToFront(topLinkContainer)
+        }
         sendSubviewToBack(header)
     }
     
@@ -98,6 +108,76 @@ class CSBCSearchUI : UIView {
         ])
         bgView.backgroundColor = .csbcBackground
     }
+    private func configureTopLinkBarIfNeeded() {
+        guard let title = configuration.topLinkTitle else { return }
+        let container = UIView()
+        container.translatesAutoresizingMaskIntoConstraints = false
+        container.backgroundColor = .csbcCardView
+
+        let button = UIButton(type: .system)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.addTarget(self, action: #selector(topLinkButtonTapped), for: .touchUpInside)
+
+        let iconView = UIImageView(image: UIImage(systemName: "calendar"))
+        iconView.translatesAutoresizingMaskIntoConstraints = false
+        iconView.tintColor = .csbcDefaultText
+        iconView.contentMode = .scaleAspectFit
+
+        let titleLabel = UILabel()
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.text = title
+        titleLabel.font = UIFont(name: "Gotham-Medium", size: 17) ?? UIFont.systemFont(ofSize: 17, weight: .semibold)
+        titleLabel.textColor = .csbcDefaultText
+
+        let chevron = UIImageView(image: UIImage(systemName: "chevron.right"))
+        chevron.translatesAutoresizingMaskIntoConstraints = false
+        chevron.tintColor = .csbcGrayLabel
+        chevron.contentMode = .scaleAspectFit
+
+        let separator = UIView()
+        separator.translatesAutoresizingMaskIntoConstraints = false
+        separator.backgroundColor = .csbcTableSeparator
+
+        container.addSubview(iconView)
+        container.addSubview(titleLabel)
+        container.addSubview(chevron)
+        container.addSubview(button)
+        container.addSubview(separator)
+        addSubview(container)
+
+        addConstraints([
+            container.topAnchor.constraint(equalTo: header.bottomAnchor),
+            container.leadingAnchor.constraint(equalTo: leadingAnchor),
+            container.trailingAnchor.constraint(equalTo: trailingAnchor),
+            container.heightAnchor.constraint(equalToConstant: 50),
+
+            iconView.leadingAnchor.constraint(equalTo: container.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            iconView.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            iconView.widthAnchor.constraint(equalToConstant: 22),
+            iconView.heightAnchor.constraint(equalToConstant: 22),
+
+            titleLabel.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: 12),
+            titleLabel.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: chevron.leadingAnchor, constant: -8),
+
+            chevron.trailingAnchor.constraint(equalTo: container.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            chevron.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            chevron.widthAnchor.constraint(equalToConstant: 14),
+            chevron.heightAnchor.constraint(equalToConstant: 18),
+
+            button.topAnchor.constraint(equalTo: container.topAnchor),
+            button.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            button.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            button.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+
+            separator.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            separator.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            separator.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            separator.heightAnchor.constraint(equalToConstant: 1)
+        ])
+
+        self.topLinkContainer = container
+    }
     private func configureBackgroundLabel(_ label : UILabel) {
         label.translatesAutoresizingMaskIntoConstraints = false
         label.textAlignment = .center
@@ -108,7 +188,7 @@ class CSBCSearchUI : UIView {
         label.text = configuration.emptyDataMessage
         addSubview(label)
         addConstraints([
-            label.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 20),
+            label.topAnchor.constraint(equalTo: contentTopAnchor, constant: 20),
             label.heightAnchor.constraint(equalToConstant: label.text?.height(withConstrainedWidth: frame.width - 20, font: UIFont(name: "Gotham-BookItalic", size: 18)!) ?? 30),
             label.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 10),
             label.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -10)
@@ -170,7 +250,7 @@ class CSBCSearchUI : UIView {
         tableView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(tableView)
         addConstraints([
-            tableView.topAnchor.constraint(equalTo: header.bottomAnchor),
+            tableView.topAnchor.constraint(equalTo: contentTopAnchor),
             tableView.bottomAnchor.constraint(equalTo: bottomAnchor),
             tableView.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor)
@@ -221,6 +301,9 @@ class CSBCSearchUI : UIView {
     }
     @objc private func bkgButtonPressed() {
         self.backgroundButtonPressed()
+    }
+    @objc private func topLinkButtonTapped() {
+        self.topLinkPressed()
     }
 }
 

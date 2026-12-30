@@ -32,7 +32,8 @@ class CalendarTableViewController: CSBCSearchViewController<EventsModel, EventsT
             refreshConfiguration: .whileNotSearching,
             allowSelection: .contextMenu,
             searchPlaceholder: "Search",
-            backgroundButtonText: "View More >"
+            backgroundButtonText: "View More >",
+            topLinkTitle: "2026-2027 School Calendar"
         )
         super.init(configuration: configuration)
     }
@@ -66,6 +67,12 @@ class CalendarTableViewController: CSBCSearchViewController<EventsModel, EventsT
             let safariView = SFSafariViewController(url: url)
             safariView.configureForCSBC()
             self.present(safariView, animated: true, completion: nil)
+        }
+    }
+    override func topLinkPressed() {
+        super.topLinkPressed()
+        if let docVC = ActualDocViewController.instantiate(pdfResourceName: "csbccalendar26-27", title: "2026-2027 Calendar") {
+            navigationController?.pushViewController(docVC, animated: true)
         }
     }
     

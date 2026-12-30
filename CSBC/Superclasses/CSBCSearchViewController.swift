@@ -32,7 +32,8 @@ class CSBCSearchViewController<T: Searchable, Cell: UITableViewCell>: UIViewCont
         tableView: tableView,
         searchController: searchController,
         configuration: configuration,
-        backgroundButtonPressed: privateBackgroundButtonPressed)
+        backgroundButtonPressed: privateBackgroundButtonPressed,
+        topLinkPressed: privateTopLinkPressed)
     var tableView = UITableView()
     var searchLoadingSymbol = UIActivityIndicatorView()
     private var searchController = UISearchController()
@@ -46,6 +47,10 @@ class CSBCSearchViewController<T: Searchable, Cell: UITableViewCell>: UIViewCont
         guard searchLoadingSymbol.isHidden else { return }
         searchController.dismiss(animated: false) { self.searchController.searchBar.text = "" }
         backgroundButtonPressed()
+    }
+    private func privateTopLinkPressed() {
+        searchController.dismiss(animated: false) { self.searchController.searchBar.text = "" }
+        topLinkPressed()
     }
     
     //MARK: Configuration Properties
@@ -167,6 +172,8 @@ class CSBCSearchViewController<T: Searchable, Cell: UITableViewCell>: UIViewCont
     func cellSelected(withModel model : T, forCell cell : Cell) {}
     /// Override this to control what happens when a background button is pressed,
     func backgroundButtonPressed() {}
+    /// Override this to control what happens when the optional top link bar is pressed
+    func topLinkPressed() {}
     
     
     //MARK: UISearchResultsUpdating Methods
@@ -302,6 +309,30 @@ struct CSBCSearchConfiguration {
     let searchPlaceholder : String
     /// Text of button shown when table view is empty, set to nil to disable. Calls backgroundButtonPressed(_:) when tapped.
     let backgroundButtonText : String?
+    /// Optional persistent link bar shown right below the search header. Calls topLinkPressed() when tapped.
+    let topLinkTitle : String?
+    
+    init(
+        pageTitle : String,
+        emptyDataMessage : String,
+        emptySearchMessage : String,
+        xibIdentifier : String,
+        refreshConfiguration : RefreshConfiguration,
+        allowSelection : TableSelectionConfiguration,
+        searchPlaceholder : String,
+        backgroundButtonText : String?,
+        topLinkTitle : String? = nil
+    ) {
+        self.pageTitle = pageTitle
+        self.emptyDataMessage = emptyDataMessage
+        self.emptySearchMessage = emptySearchMessage
+        self.xibIdentifier = xibIdentifier
+        self.refreshConfiguration = refreshConfiguration
+        self.allowSelection = allowSelection
+        self.searchPlaceholder = searchPlaceholder
+        self.backgroundButtonText = backgroundButtonText
+        self.topLinkTitle = topLinkTitle
+    }
     
     var tappable : Bool { self.allowSelection != .none }
 }
