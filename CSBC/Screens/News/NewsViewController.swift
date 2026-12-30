@@ -19,7 +19,7 @@ class NewsViewController: CSBCViewController, WKNavigationDelegate {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        let request = URLRequest(url: URL(string: "https://www.csbcsaints.org/news")!)
+        let request = URLRequest(url: URL(string: "https://www.instagram.com/setoncatholiccentral/")!)
         webView.load(request)
     }
     
@@ -31,10 +31,6 @@ class NewsViewController: CSBCViewController, WKNavigationDelegate {
     }
     
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        if navigationAction.request.url?.absoluteString.contains("csbcsaints.org") ?? false {
-            decisionHandler(WKNavigationActionPolicy.allow)
-        } else {
-            decisionHandler(WKNavigationActionPolicy.cancel)
-        }
+        decisionHandler(.allow)
     }
 }

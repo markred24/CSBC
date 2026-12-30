@@ -53,7 +53,12 @@ class HomeCollectionController: NSObject, UICollectionViewDataSource, UICollecti
             let vc = CalendarTableViewController()
             segueDelegate.navigationController?.pushViewController(vc, animated: true)
         case 5: //News
-            segueDelegate.performSegue(withIdentifier: "NewsSegue", sender: nil)
+            if let appURL = URL(string: "instagram://user?username=setoncatholiccentral"),
+               UIApplication.shared.canOpenURL(appURL) {
+                UIApplication.shared.open(appURL)
+            } else if let webURL = URL(string: "https://www.instagram.com/setoncatholiccentral/") {
+                UIApplication.shared.open(webURL)
+            }
         case 6: //Lunch
             segueDelegate.performSegue(withIdentifier: "LunchSegue", sender: nil)
         case 7: //Athletics
