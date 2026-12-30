@@ -78,8 +78,24 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationWillTerminate(_ application: UIApplication) { }
     
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+    }
+
+    private var activeWindow: UIWindow? {
+        if let window = self.window { return window }
+        return UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow }
+            ?? UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .first?.windows.first
+    }
+
     func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-        if let rootVC = self.topViewControllerWithRootViewController(rootViewController: window?.rootViewController),  (rootVC.responds(to: #selector(LunchViewController.canRotate)) || rootVC.responds(to: #selector(ActualDocViewController.canRotate))) { return .allButUpsideDown }
+        let targetWindow = window ?? activeWindow
+        if let rootVC = self.topViewControllerWithRootViewController(rootViewController: targetWindow?.rootViewController), (rootVC.responds(to: #selector(LunchViewController.canRotate)) || rootVC.responds(to: #selector(ActualDocViewController.canRotate))) { return .allButUpsideDown }
             return .portrait
     }
     
@@ -106,11 +122,31 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
             /* Change root view controller to a specific viewcontroller */
             let storyboard = UIStoryboard(name: "Main", bundle: nil)
             let vc = storyboard.instantiateViewController(withIdentifier: "homeViewController") as? HomeViewController
-            self.window?.rootViewController = vc
+            self.activeWindow?.rootViewController = vc
             vc?.performSegue(withIdentifier: "CovidSegue", sender: nil)
         }
         
         completionHandler()
+    }
+}
+
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        if let url = connectionOptions.urlContexts.first?.url {
+            GIDSignIn.sharedInstance.handle(url)
+        }
+    }
+
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        if let url = URLContexts.first?.url {
+            GIDSignIn.sharedInstance.handle(url)
+        }
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        UIApplication.shared.applicationIconBadgeNumber = 0
     }
 }
 
