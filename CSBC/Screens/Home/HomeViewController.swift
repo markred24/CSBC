@@ -7,7 +7,6 @@
 //
 
 import UIKit
-import SafariServices
 
 /// Initial VC, segues into main screens of app, handles and displays critical alert methods
 final class HomeViewController: CSBCViewController, SegueDelegate {
@@ -45,34 +44,7 @@ final class HomeViewController: CSBCViewController, SegueDelegate {
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         if segue.identifier == "WebSegue" {
             lastSeguedWebView = segue.destination as? WebViewController
-        } else if segue.identifier == "CovidSegue" {
-            let vc = segue.destination as? CovidViewController
-            vc?.delegate = self
         }
-        
     }
     
-    func modalHoverViewTapped() {
-        let web = SFSafariViewController(url: URL(string: "https://www.csbcsaints.org/covid")!)
-        web.preferredBarTintColor = .csbcSafariVCBar
-        web.preferredControlTintColor = .csbcNavBarText
-        web.modalTransitionStyle = .coverVertical
-        web.modalPresentationStyle = .overCurrentContext
-        present(web, animated: true)
-        /*STEM NIGHT
-        guard #available(iOS 13.0, *) else {
-            alert("Not supported", message: "Please upgrade to iOS 13 to access exclusive STEM Night features.")
-            return
-        }
-        navBarShouldAppearWhileTransitioning = false
-        present(STEMNavigationController(), animated: true) { self.navBarShouldAppearWhileTransitioning = true }
-        */
-    }
-    
-}
-
-extension HomeViewController: CovidDelegate {
-    func questionaireCompleted() {
-        alert("Questionnaire complete!", message: "Thank you for completing the check-in. If any of your answers change throughout the day/week, please fill out this form again.")
-    }
 }

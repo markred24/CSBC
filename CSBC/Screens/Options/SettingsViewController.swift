@@ -20,8 +20,6 @@ class SettingsViewController: UITableViewController  {
         } }
     @IBOutlet weak var secondAdminSettingsLabel: UILabel!
     
-    @IBOutlet weak var familyCheckInReminderSwitch: UISwitch!
-    
     
     private let userDefaults = UserDefaults.standard
     private var notificationSchool : Int? { UserDefaults.standard.value(forKey: "notificationSchool") as? Int }
@@ -38,8 +36,6 @@ class SettingsViewController: UITableViewController  {
         for i in 0..<4 { settingsSwitch[i].isOn = NotificationController.notificationSettings.schools[i] }
         settingsSwitch[4].isOn = userDefaults.value(forKey: "showAllSchools") as? Bool ?? true
         deliverNotificationsSwitch.isOn = NotificationController.notificationSettings.shouldDeliver
-        familyCheckInReminderSwitch.isOn = NotificationController.notificationSettings.notifyFamilyCheckIn
-        familyCheckInReminderSwitch.isEnabled = CovidViewController.showCovidCheckIn
         configureAdminLabels()
     }
     
@@ -63,10 +59,6 @@ class SettingsViewController: UITableViewController  {
     @IBAction private func notificationOptInToggled(_ sender: UIButton?) { //deliver notifications switch; turns off when schools are off
         guard !allSchoolsOff else { deliverNotificationsSwitch.setOn(false, animated: true); return }
         NotificationController.notificationSettings.shouldDeliver = deliverNotificationsSwitch.isOn
-    }
-    
-    @IBAction func checkInReminderSwitchToggled(_ sender: UISwitch?) {
-        NotificationController.notificationSettings.notifyFamilyCheckIn = familyCheckInReminderSwitch.isOn
     }
     
 
@@ -141,8 +133,6 @@ class SettingsViewController: UITableViewController  {
             } else {
                 return 0
             }
-        } else if section == 2 {
-            return CovidViewController.showCovidCheckIn ? 2 : 1
         } else {
             return super.tableView(tableView, numberOfRowsInSection: section)
         }

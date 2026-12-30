@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import UserNotifications
 import Firebase
 import FirebaseMessaging
 
@@ -35,8 +36,7 @@ class NotificationController {
             } else {
                 let notifs = NotificationSettings(
                     shouldDeliver: true,
-                    schools: [true, true, true, true],
-                    notifyFamilyCheckIn: true
+                    schools: [true, true, true, true]
                 )
                 self.userDefaults.set(try? PropertyListEncoder().encode(notifs), forKey: "Notifications")
                 return notifs
@@ -77,7 +77,7 @@ class NotificationController {
             }
             Analytics.setUserProperty("\(notificationSettings.schools[i])", forName: topicArray[i])
         }
-        CovidQuestionnaireNotifications.configure(notifyFamilyCheckIn: settings.notifyFamilyCheckIn)
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         
         
         #if DEBUG

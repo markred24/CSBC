@@ -117,15 +117,6 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         completionHandler([.alert, .sound])
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
-    
-        if (response.notification.request.content.title == "Time to check-in!") {
-            /* Change root view controller to a specific viewcontroller */
-            let storyboard = UIStoryboard(name: "Main", bundle: nil)
-            let vc = storyboard.instantiateViewController(withIdentifier: "homeViewController") as? HomeViewController
-            self.activeWindow?.rootViewController = vc
-            vc?.performSegue(withIdentifier: "CovidSegue", sender: nil)
-        }
-        
         completionHandler()
     }
 }
