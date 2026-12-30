@@ -8,75 +8,169 @@
 
 import Foundation
 import Firebase
+import PDFKit
 import SwiftyJSON
 
-
-/// Finds URLs of, download, and store all the lunch menus
-class LunchMenuRetriever {
-    
-    private static func tryToLoadPDFs(fromURLs urls : [Schools:URL?]) {
-        for (school, url) in urls {
-            if url?.absoluteString.components(separatedBy: ".").last == "pdf" {
-                let downloadTask = URLSession(configuration: .default, delegate: LunchSessionDelegate(forSchool: school), delegateQueue: OperationQueue()).downloadTask(with: url!)
-                downloadTask.resume()
-            } else {
-                var loadedWordURLs = UserDefaults.standard.object([Int:URL].self, with: "LunchURLs") ?? [:]
-                loadedWordURLs[school.rawValue] = url
-                UserDefaults.standard.set(object: loadedWordURLs, forKey: "LunchURLs")
-            }
-        }
-        
-    }
-    static func downloadLunchMenus() {
-        Database.database().reference(withPath: "Schools").observeSingleEvent(of: .value) { snapshot in
-            guard let value = snapshot.value else { return }
-            let schoolsJson = JSON(value)
-            let seton = schoolsJson["seton"]["info"]["lunchURL"].string ?? "nil"
-            let saints = schoolsJson["saints"]["info"]["lunchURL"].string ?? "nil"
-            let john = schoolsJson["john"]["info"]["lunchURL"].string ?? "nil"
-            let james = schoolsJson["james"]["info"]["lunchURL"].string ?? "nil"
-            print("Lunch links found:")
-            print(seton, saints, john, james)
-            
-            let urlDict : [Schools:URL?] = [
-                .seton : URL(string: seton),
-                .saints : URL(string: saints),
-                .john : URL(string: john),
-                .james : URL(string: james)
-            ]
-            self.tryToLoadPDFs(fromURLs: urlDict)
-        }
-    }
+extension Notification.Name {
+    static let lunchMenuDidUpdate = Notification.Name("lunchMenuDidUpdate")
 }
 
+/// Finds URLs of, downloads, and stores all the lunch menus without stale HTTP caching or concurrency races.
+class LunchMenuRetriever {
+    private static let defaultsKey = "LunchURLs"
+    private static let stateQueue = DispatchQueue(label: "com.csbc.lunchMenuRetriever.state")
 
-class LunchSessionDelegate : NSObject, URLSessionDownloadDelegate {
-    private let school : Schools!
-    private var loadedPDFURLs : [Int:URL] {
-        get { UserDefaults.standard.object([Int:URL].self, with: "LunchURLs") ?? [:] }
-        set { UserDefaults.standard.set(object: newValue, forKey: "LunchURLs") }
-    }
-    
-    internal init(forSchool school : Schools) {
-        self.school = school
-    }
-    
-    internal func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-//        print("downloadLocation:", location)
-        guard let url = downloadTask.originalRequest?.url else { return }
-        
-        let destinationURL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent(url.lastPathComponent)
-        // delete original copy
-        try? FileManager.default.removeItem(at: destinationURL)
-        // copy from temp to Document
-        do {
-            try FileManager.default.copyItem(at: location, to: destinationURL)
-            print("\(school.shortName) Lunch Menu downloaded")
-            loadedPDFURLs[school.rawValue] = destinationURL
-        } catch let error {
-            print("Copy Error on PDF \(school.rawValue + 1): \(error.localizedDescription)")
+    private static let noCacheSession: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.urlCache = nil
+        config.timeoutIntervalForRequest = 20
+        config.timeoutIntervalForResource = 30
+        return URLSession(configuration: config)
+    }()
+
+    static func cachedMenuURL(for school: Schools) -> URL? {
+        return stateQueue.sync {
+            let stored = UserDefaults.standard.object([Int: URL].self, with: defaultsKey) ?? [:]
+            guard let url = stored[school.rawValue] else { return nil }
+            if url.isFileURL, !FileManager.default.fileExists(atPath: url.path) {
+                return nil
+            }
+            return url
         }
     }
-    
-    
+
+    private static func saveMenuURL(_ url: URL?, for school: Schools) {
+        stateQueue.sync {
+            var stored = UserDefaults.standard.object([Int: URL].self, with: defaultsKey) ?? [:]
+            stored[school.rawValue] = url
+            UserDefaults.standard.set(object: stored, forKey: defaultsKey)
+        }
+    }
+
+    private static func destinationPDFURL(for school: Schools) -> URL {
+        let cachesDir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        let folder = cachesDir.appendingPathComponent("LunchMenus", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appendingPathComponent("\(school.singleStringLowercase)-lunch.pdf")
+    }
+
+    private static func isPDFURL(_ url: URL) -> Bool {
+        return url.pathExtension.lowercased() == "pdf"
+    }
+
+    private static func notifyUpdated(school: Schools, url: URL?) {
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(
+                name: .lunchMenuDidUpdate,
+                object: nil,
+                userInfo: ["school": school.rawValue, "url": url as Any]
+            )
+        }
+    }
+
+    private static func fetchAndStoreMenu(from remoteURL: URL?, for school: Schools, completion: ((URL?) -> Void)? = nil) {
+        guard let remoteURL = remoteURL,
+              let scheme = remoteURL.scheme?.lowercased(),
+              (scheme == "http" || scheme == "https") else {
+            saveMenuURL(nil, for: school)
+            notifyUpdated(school: school, url: nil)
+            DispatchQueue.main.async { completion?(nil) }
+            return
+        }
+
+        if isPDFURL(remoteURL) {
+            var request = URLRequest(url: remoteURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+            request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+            request.setValue("no-cache", forHTTPHeaderField: "Pragma")
+
+            let task = noCacheSession.downloadTask(with: request) { tempLocation, response, error in
+                if let error = error {
+                    print("Error downloading \(school.shortName) lunch menu: \(error.localizedDescription)")
+                    let fallback = cachedMenuURL(for: school)
+                    notifyUpdated(school: school, url: fallback)
+                    DispatchQueue.main.async { completion?(fallback) }
+                    return
+                }
+
+                if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
+                    print("HTTP \(httpResponse.statusCode) downloading \(school.shortName) lunch menu from \(remoteURL.absoluteString)")
+                    let fallback = cachedMenuURL(for: school)
+                    notifyUpdated(school: school, url: fallback)
+                    DispatchQueue.main.async { completion?(fallback) }
+                    return
+                }
+
+                guard let tempLocation = tempLocation else {
+                    let fallback = cachedMenuURL(for: school)
+                    notifyUpdated(school: school, url: fallback)
+                    DispatchQueue.main.async { completion?(fallback) }
+                    return
+                }
+
+                // Verify the downloaded file is actually a valid PDF before overwriting any cached copy.
+                guard PDFDocument(url: tempLocation) != nil else {
+                    print("Downloaded file for \(school.shortName) is not a valid PDF: \(remoteURL.absoluteString)")
+                    let fallback = cachedMenuURL(for: school)
+                    notifyUpdated(school: school, url: fallback)
+                    DispatchQueue.main.async { completion?(fallback) }
+                    return
+                }
+
+                let destinationURL = destinationPDFURL(for: school)
+                do {
+                    try? FileManager.default.removeItem(at: destinationURL)
+                    try FileManager.default.copyItem(at: tempLocation, to: destinationURL)
+                    print("\(school.shortName) Lunch Menu downloaded fresh to \(destinationURL.lastPathComponent)")
+                    saveMenuURL(destinationURL, for: school)
+                    notifyUpdated(school: school, url: destinationURL)
+                    DispatchQueue.main.async { completion?(destinationURL) }
+                } catch {
+                    print("Copy Error on PDF for \(school.shortName): \(error.localizedDescription)")
+                    let fallback = cachedMenuURL(for: school)
+                    notifyUpdated(school: school, url: fallback)
+                    DispatchQueue.main.async { completion?(fallback) }
+                }
+            }
+            task.resume()
+        } else {
+            // Non-PDF link (e.g. Word doc or web URL)
+            saveMenuURL(remoteURL, for: school)
+            notifyUpdated(school: school, url: remoteURL)
+            DispatchQueue.main.async { completion?(remoteURL) }
+        }
+    }
+
+    static func downloadLunchMenus() {
+        Database.database().reference(withPath: "Schools").observeSingleEvent(of: .value, with: { snapshot in
+            guard let value = snapshot.value else { return }
+            let schoolsJson = JSON(value)
+            let urlDict: [Schools: URL?] = [
+                .seton: URL(string: schoolsJson["seton"]["info"]["lunchURL"].string ?? ""),
+                .saints: URL(string: schoolsJson["saints"]["info"]["lunchURL"].string ?? ""),
+                .john: URL(string: schoolsJson["john"]["info"]["lunchURL"].string ?? ""),
+                .james: URL(string: schoolsJson["james"]["info"]["lunchURL"].string ?? "")
+            ]
+            print("Lunch links found:", urlDict.mapValues { $0?.absoluteString ?? "nil" })
+            for (school, url) in urlDict {
+                self.fetchAndStoreMenu(from: url, for: school)
+            }
+        }, withCancel: { error in
+            print("Failed to fetch lunch URLs from Firebase: \(error.localizedDescription)")
+        })
+    }
+
+    static func refreshLunchMenu(for school: Schools, completion: ((URL?) -> Void)? = nil) {
+        let schoolKey = school.singleStringLowercase
+        Database.database().reference(withPath: "Schools/\(schoolKey)/info/lunchURL").observeSingleEvent(of: .value, with: { snapshot in
+            let urlString = (snapshot.value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let remoteURL = URL(string: urlString)
+            print("Refreshed \(school.shortName) lunchURL from Firebase: \(urlString)")
+            self.fetchAndStoreMenu(from: remoteURL, for: school, completion: completion)
+        }, withCancel: { error in
+            print("Failed to refresh \(school.shortName) lunchURL: \(error.localizedDescription)")
+            let fallback = cachedMenuURL(for: school)
+            DispatchQueue.main.async { completion?(fallback) }
+        })
+    }
 }
