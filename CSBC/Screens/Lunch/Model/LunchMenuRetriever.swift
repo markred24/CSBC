@@ -59,6 +59,31 @@ class LunchMenuRetriever {
         return url.pathExtension.lowercased() == "pdf"
     }
 
+    /// Converts standard Google Drive share links into direct file download URLs so PDFs render natively in PDFView without Drive UI chrome.
+    private static func directDownloadURLIfGoogleDrive(_ url: URL) -> URL? {
+        guard let host = url.host?.lowercased(), host.contains("drive.google.com") else {
+            return nil
+        }
+
+        // Format 1: https://drive.google.com/file/d/<FILE_ID>/view?...
+        let components = url.pathComponents
+        if let dIndex = components.firstIndex(of: "d"), dIndex + 1 < components.count {
+            let fileID = components[dIndex + 1]
+            if !fileID.isEmpty {
+                return URL(string: "https://drive.google.com/uc?export=download&id=\(fileID)")
+            }
+        }
+
+        // Format 2: https://drive.google.com/open?id=<FILE_ID> or /uc?id=<FILE_ID>
+        if let queryItems = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+           let fileID = queryItems.first(where: { $0.name == "id" })?.value,
+           !fileID.isEmpty {
+            return URL(string: "https://drive.google.com/uc?export=download&id=\(fileID)")
+        }
+
+        return nil
+    }
+
     private static func notifyUpdated(school: Schools, url: URL?) {
         DispatchQueue.main.async {
             NotificationCenter.default.post(
@@ -79,8 +104,9 @@ class LunchMenuRetriever {
             return
         }
 
-        if isPDFURL(remoteURL) {
-            var request = URLRequest(url: remoteURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+        let googleDriveDownloadURL = directDownloadURLIfGoogleDrive(remoteURL)
+        if let downloadURL = googleDriveDownloadURL ?? (isPDFURL(remoteURL) ? remoteURL : nil) {
+            var request = URLRequest(url: downloadURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
             request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
             request.setValue("no-cache", forHTTPHeaderField: "Pragma")
 
@@ -94,7 +120,7 @@ class LunchMenuRetriever {
                 }
 
                 if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
-                    print("HTTP \(httpResponse.statusCode) downloading \(school.shortName) lunch menu from \(remoteURL.absoluteString)")
+                    print("HTTP \(httpResponse.statusCode) downloading \(school.shortName) lunch menu from \(downloadURL.absoluteString)")
                     let fallback = cachedMenuURL(for: school)
                     notifyUpdated(school: school, url: fallback)
                     DispatchQueue.main.async { completion?(fallback) }
@@ -110,10 +136,17 @@ class LunchMenuRetriever {
 
                 // Verify the downloaded file is actually a valid PDF before overwriting any cached copy.
                 guard PDFDocument(url: tempLocation) != nil else {
-                    print("Downloaded file for \(school.shortName) is not a valid PDF: \(remoteURL.absoluteString)")
-                    let fallback = cachedMenuURL(for: school)
-                    notifyUpdated(school: school, url: fallback)
-                    DispatchQueue.main.async { completion?(fallback) }
+                    print("Downloaded file for \(school.shortName) is not a valid PDF: \(downloadURL.absoluteString)")
+                    if googleDriveDownloadURL != nil {
+                        // Fall back to displaying non-PDF Google Drive links in the web view
+                        saveMenuURL(remoteURL, for: school)
+                        notifyUpdated(school: school, url: remoteURL)
+                        DispatchQueue.main.async { completion?(remoteURL) }
+                    } else {
+                        let fallback = cachedMenuURL(for: school)
+                        notifyUpdated(school: school, url: fallback)
+                        DispatchQueue.main.async { completion?(fallback) }
+                    }
                     return
                 }
 
