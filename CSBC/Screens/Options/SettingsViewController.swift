@@ -195,21 +195,26 @@ class SettingsViewController: UITableViewController  {
         if indexPath.section == 2 {
             return indexPath.row == 0 ? 48 : 52
         }
-        return super.tableView(tableView, heightForRowAt: indexPath)
+        return UITableView.automaticDimension
     }
 
     override func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
         if indexPath.section == 2 {
             return indexPath.row == 0 ? 48 : 52
         }
-        return super.tableView(tableView, estimatedHeightForRowAt: indexPath)
+        return 44
     }
 
     override func tableView(_ tableView: UITableView, indentationLevelForRowAt indexPath: IndexPath) -> Int {
-        if indexPath.section == 2 {
-            return 0
-        }
-        return super.tableView(tableView, indentationLevelForRowAt: indexPath)
+        return 0
+    }
+
+    override func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
+        return false
+    }
+
+    override func tableView(_ tableView: UITableView, editingStyleForRowAt indexPath: IndexPath) -> UITableViewCell.EditingStyle {
+        return .none
     }
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
