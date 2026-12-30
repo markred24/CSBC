@@ -65,7 +65,7 @@ class HomeCollectionController: NSObject, UICollectionViewDataSource, UICollecti
             let vc = AthleticsTableViewController()
             segueDelegate.navigationController?.pushViewController(vc, animated: true)
         case 8: //Give
-            guard let url = URL(string: "https://app.mobilecause.com/form/N-9Y0w?vid=1hepr") else { break }
+            guard let url = URL(string: "https://csbcsaints.org/give/") else { break }
             UIApplication.shared.open(url)
         case 9: //Connect
             segueDelegate.performSegue(withIdentifier: "SocialMediaSegue", sender: nil)
